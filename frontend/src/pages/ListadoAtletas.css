@@ -170,3 +170,17 @@
   color: var(--color-blanco);
   border-color: var(--color-primario);
 }
+
+.btn-pagina:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-pagina:disabled:hover {
+  background-color: var(--color-blanco);
+}
+
+.tabla-error {
+  color: #b91c1c;
+  font-weight: 500;
+}

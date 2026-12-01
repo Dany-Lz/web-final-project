@@ -1,24 +1,41 @@
 package com.danilocs.web_final_project.controller;
 
+import com.danilocs.web_final_project.dto.AtletaRequestDTO;
+import com.danilocs.web_final_project.dto.PaginaAtletasDTO;
 import com.danilocs.web_final_project.model.Atleta;
 import com.danilocs.web_final_project.repository.AtletaRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.danilocs.web_final_project.service.AtletaService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.List;
+
 import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/atletas")
 public class AtletaController {
 
-    @Autowired
-    private AtletaRepository atletaRepository;
+    private final AtletaRepository atletaRepository;
+    private final AtletaService atletaService;
 
-    // 1. LEER TODOS (GET)
+    public AtletaController(AtletaRepository atletaRepository, AtletaService atletaService) {
+        this.atletaRepository = atletaRepository;
+        this.atletaService = atletaService;
+    }
+
+    // 1. LEER TODOS (GET) - paginado y con búsqueda
     @GetMapping
-    public List<Atleta> listarAtletas() {
-        return atletaRepository.findAll();
+    public PaginaAtletasDTO listarAtletas(
+            @RequestParam(defaultValue = "0")
+            @Min(value = 0, message = "El número de página no puede ser negativo.")
+            int page,
+            @RequestParam(defaultValue = "10")
+            @Min(value = 1, message = "El tamaño de página debe ser al menos 1.")
+            @Max(value = 100, message = "El tamaño de página no puede superar 100.")
+            int size,
+            @RequestParam(required = false) String busqueda) {
+        return atletaService.obtenerPagina(page, size, busqueda);
     }
 
     // 2. LEER POR ID (GET)
@@ -31,29 +48,15 @@ public class AtletaController {
 
     // 3. CREAR (POST)
     @PostMapping
-    public Atleta crearAtleta(@RequestBody Atleta atleta) {
-        return atletaRepository.save(atleta);
+    public Atleta crearAtleta(@RequestBody AtletaRequestDTO atleta) {
+        return atletaService.crear(atleta);
     }
 
     // 4. MODIFICAR (PUT)
     @PutMapping("/{id}")
-    public ResponseEntity<Atleta> actualizarAtleta(@PathVariable String id, @RequestBody Atleta atletaDetalles) {
-        Optional<Atleta> optionalAtleta = atletaRepository.findById(id);
-        
-        if (optionalAtleta.isPresent()) {
-            Atleta atleta = optionalAtleta.get();
-            atleta.setNombre(atletaDetalles.getNombre());
-            atleta.setApellidos(atletaDetalles.getApellidos());
-            atleta.setEdad(atletaDetalles.getEdad());
-            atleta.setSexo(atletaDetalles.getSexo());
-            atleta.setContacto(atletaDetalles.getContacto());
-            atleta.setCategoria(atletaDetalles.getCategoria());
-            atleta.setPais(atletaDetalles.getPais());
-            
-            return ResponseEntity.ok(atletaRepository.save(atleta));
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Atleta> actualizarAtleta(@PathVariable String id,
+                                                   @RequestBody AtletaRequestDTO atletaDetalles) {
+        return ResponseEntity.ok(atletaService.actualizar(id, atletaDetalles));
     }
 
     // 5. ELIMINAR (DELETE)

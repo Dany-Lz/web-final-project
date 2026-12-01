@@ -1,6 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
+import NotFound from "./pages/NotFound";
 import ListadoAtletas from './pages/ListadoAtletas';
+import ListadoPaises from './pages/ListadoPaises';
+import ListadoCiudades from './pages/ListadoCiudades';
 
 function App() {
   return (
@@ -14,7 +17,10 @@ function App() {
           <Routes>
             <Route path="/" element={<Navigate to="/atletas" replace />} />
             <Route path="/atletas" element={<ListadoAtletas />} />
-            {/* Aquí irás agregando las demás rutas */}
+            <Route path="/paises" element={<ListadoPaises />} />
+            <Route path="/ciudades" element={<ListadoCiudades />} />
+          
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
       </div>

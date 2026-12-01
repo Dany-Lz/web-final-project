@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Users, Trophy, MapPin, FileText, Menu } from 'lucide-react';
+import { Users, Trophy, MapPin, FileText, Menu, Globe, Building2 } from 'lucide-react';
 import { useState } from 'react';
 import './Sidebar.css'; // <-- Importamos el CSS
 
@@ -8,6 +8,8 @@ export default function Sidebar() {
 
   const menuItems = [
     { path: '/atletas', icon: <Users size={22} />, label: 'Atletas' },
+    { path: '/paises', icon: <Globe size={22} />, label: 'Países' },
+    { path: '/ciudades', icon: <Building2 size={22} />, label: 'Ciudades' },
     { path: '/competencias', icon: <Trophy size={22} />, label: 'Competencias' },
     { path: '/sedes', icon: <MapPin size={22} />, label: 'Sedes' },
     { path: '/reportes', icon: <FileText size={22} />, label: 'Reportes' },

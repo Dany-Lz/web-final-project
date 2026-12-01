@@ -1,7 +1,27 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Swal from "sweetalert2";
 import "./ModalAtleta.css";
-import { guardarAtleta } from "../api/atletaApi";
+import { consultarExistenciaAtleta, guardarAtleta } from "../api/atletaApi";
+import {
+  CATEGORIAS,
+  SEXOS,
+  normalizarAtleta,
+  validarCampo,
+  validarFormulario,
+} from "../utils/validacionesAtleta";
+
+const MENSAJE_ID_EXISTENTE = "Ya existe un atleta con este ID.";
+
+const construirEstadoInicial = (atletaEditar) => ({
+  numId: atletaEditar?.numId || "",
+  nombre: atletaEditar?.nombre || "",
+  apellidos: atletaEditar?.apellidos || "",
+  fechaNacimiento: atletaEditar?.fechaNacimiento || "",
+  sexo: atletaEditar?.sexo || "",
+  contacto: atletaEditar?.contacto || "",
+  categoria: atletaEditar?.categoria || "",
+  idPais: atletaEditar?.pais?.id || "",
+});
 
 export default function ModalAtleta({
   isOpen,
@@ -10,78 +30,147 @@ export default function ModalAtleta({
   paises,
   onGuardado,
 }) {
-  // Estado para los campos del formulario
-  const [formData, setFormData] = useState({
-    numId: atletaEditar?.numId || "",
-    nombre: atletaEditar?.nombre || "",
-    apellidos: atletaEditar?.apellidos || "",
-    edad: atletaEditar?.edad || "",
-    sexo: atletaEditar?.sexo || "M",
-    contacto: atletaEditar?.contacto || "",
-    categoria: atletaEditar?.categoria || "",
-    idPais: atletaEditar?.pais?.id || "",
-  });
+  const esEdicion = Boolean(atletaEditar);
 
-  if (!isOpen) return null; // Si está cerrado, no renderiza nada
+  // 1. Estado del formulario
+  const [formData, setFormData] = useState(() => construirEstadoInicial(atletaEditar));
 
-  // Manejar cambios en los inputs
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+  // 2. Estado para rastrear qué campos ha tocado el usuario
+  const [touched, setTouched] = useState({});
+
+  // 3. Estado del pre-chequeo de existencia del ID
+  const [idExistente, setIdExistente] = useState(false);
+  const idActualRef = useRef(formData.numId);
+
+  if (!isOpen) return null;
+
+  // 4. Motor de Validaciones
+  // Retorna un string con el error, o "" si el campo es válido.
+  const getFieldError = (name, value) => {
+    // En edición el ID es inmutable: no se valida formato ni duplicados.
+    if (name === "numId" && esEdicion) return "";
+
+    const error = validarCampo(name, value);
+    if (!error && name === "numId" && idExistente) {
+      return MENSAJE_ID_EXISTENTE;
+    }
+    return error;
   };
 
-  // Enviar el formulario
+  const resultado = validarFormulario(formData, { esEdicion });
+  const errores = { ...resultado.errores };
+  if (!esEdicion && idExistente && !errores.numId) {
+    errores.numId = MENSAJE_ID_EXISTENTE;
+  }
+  const isFormValid = Object.keys(errores).length === 0;
+
+  // 5. Pre-chequeo de existencia (solo alta y con formato válido)
+  const verificarExistencia = async (valor) => {
+    if (esEdicion) return;
+    if (validarCampo("numId", valor) !== "") {
+      setIdExistente(false);
+      return;
+    }
+
+    const id = String(valor);
+    try {
+      const existe = await consultarExistenciaAtleta(id);
+      if (idActualRef.current === id) setIdExistente(existe);
+    } catch {
+      // Un fallo de red no bloquea el guardado: el backend decide.
+      if (idActualRef.current === id) setIdExistente(false);
+    }
+  };
+
+  // 6. Manejo de eventos
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "numId") {
+      idActualRef.current = value;
+      setIdExistente(false);
+    }
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    if (name === "numId") verificarExistencia(value);
+  };
+
+  // 7. Envío del formulario
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validación básica
-    if (
-      !formData.numId ||
-      !formData.nombre ||
-      !formData.apellidos ||
-      !formData.idPais
-    ) {
+    if (!isFormValid) {
+      const allTouched = Object.keys(formData).reduce(
+        (acc, key) => ({ ...acc, [key]: true }),
+        {},
+      );
+      setTouched(allTouched);
       return Swal.fire(
         "Atención",
-        "Por favor, llena los campos obligatorios (ID, Nombre, Apellidos, País).",
+        "Por favor, corrija los errores en rojo antes de guardar.",
         "warning",
       );
     }
 
-    // Preparamos el objeto para enviar a Spring Boot
+    const normalizado = normalizarAtleta(formData);
     const payload = {
       numId: formData.numId,
-      nombre: formData.nombre,
-      apellidos: formData.apellidos,
-      edad: parseInt(formData.edad) || 0,
-      sexo: formData.sexo,
-      contacto: formData.contacto,
-      categoria: formData.categoria,
-      pais: { id: formData.idPais }, // Enviamos el objeto Pais con solo el ID
+      nombre: normalizado.nombre,
+      apellidos: normalizado.apellidos,
+      fechaNacimiento: formData.fechaNacimiento,
+      sexo: normalizado.sexo,
+      contacto: normalizado.contacto,
+      categoria: normalizado.categoria,
+      pais: { id: formData.idPais },
     };
 
     try {
-      await guardarAtleta(payload, !!atletaEditar);
-    
-    Swal.fire('¡Éxito!', `Atleta ${atletaEditar ? 'actualizado' : 'creado'} correctamente.`, 'success');
-    onGuardado();
-    onClose();
-  } catch (error) {
-    Swal.fire('Atención', error.message, 'error');
-  }
+      await guardarAtleta(payload, esEdicion);
+      Swal.fire(
+        "¡Éxito!",
+        `Atleta ${esEdicion ? "actualizado" : "creado"} correctamente.`,
+        "success",
+      );
+      onGuardado();
+      onClose();
+    } catch (error) {
+      // El servidor es la autoridad: mostramos su mensaje sin cerrar el modal.
+      Swal.fire("Error del Servidor", error.message, "error");
+    }
+  };
+
+  // Componente auxiliar para renderizar los mensajes de error
+  const renderError = (fieldName) => {
+    const error = getFieldError(fieldName, formData[fieldName]);
+    const mostrar = touched[fieldName];
+    if (mostrar && error) {
+      return <span className="input-error-text">{error}</span>;
+    }
+    return null;
+  };
+
+  // Clase dinámica para pintar el borde rojo si hay error
+  const inputClass = (fieldName) => {
+    const error = getFieldError(fieldName, formData[fieldName]);
+    const mostrar = touched[fieldName];
+    return mostrar && error ? "input-with-error" : "";
   };
 
   return (
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{atletaEditar ? "Editar Atleta" : "Nuevo Atleta"}</h2>
+          <h2>{esEdicion ? "Editar Atleta" : "Nuevo Atleta"}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modal-form">
+        <form onSubmit={handleSubmit} className="modal-form" noValidate>
+          {/* ID */}
           <div className="form-group">
             <label>ID / Cédula *</label>
             <input
@@ -89,12 +178,15 @@ export default function ModalAtleta({
               name="numId"
               value={formData.numId}
               onChange={handleChange}
-              disabled={!!atletaEditar}
-              required
+              onBlur={handleBlur}
+              disabled={esEdicion}
+              className={inputClass("numId")}
             />
+            {renderError("numId")}
           </div>
 
           <div className="form-row">
+            {/* Nombre */}
             <div className="form-group">
               <label>Nombre *</label>
               <input
@@ -102,9 +194,13 @@ export default function ModalAtleta({
                 name="nombre"
                 value={formData.nombre}
                 onChange={handleChange}
-                required
+                onBlur={handleBlur}
+                className={inputClass("nombre")}
               />
+              {renderError("nombre")}
             </div>
+
+            {/* Apellidos */}
             <div className="form-group">
               <label>Apellidos *</label>
               <input
@@ -112,62 +208,93 @@ export default function ModalAtleta({
                 name="apellidos"
                 value={formData.apellidos}
                 onChange={handleChange}
-                required
+                onBlur={handleBlur}
+                className={inputClass("apellidos")}
               />
+              {renderError("apellidos")}
             </div>
           </div>
 
           <div className="form-row">
+            {/* Fecha de Nacimiento */}
             <div className="form-group">
-              <label>Edad</label>
+              <label>Fecha de Nacimiento *</label>
               <input
-                type="number"
-                name="edad"
-                value={formData.edad}
+                type="date"
+                name="fechaNacimiento"
+                value={formData.fechaNacimiento}
                 onChange={handleChange}
-                min="0"
+                onBlur={handleBlur}
+                className={inputClass("fechaNacimiento")}
               />
+              {renderError("fechaNacimiento")}
             </div>
+
+            {/* Sexo */}
             <div className="form-group">
-              <label>Sexo</label>
-              <select name="sexo" value={formData.sexo} onChange={handleChange}>
-                <option value="M">Masculino</option>
-                <option value="F">Femenino</option>
+              <label>Sexo *</label>
+              <select
+                name="sexo"
+                value={formData.sexo}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                className={inputClass("sexo")}
+              >
+                <option value="">Seleccione sexo</option>
+                {SEXOS.map((sexo) => (
+                  <option key={sexo} value={sexo}>
+                    {sexo === "M" ? "Masculino" : "Femenino"}
+                  </option>
+                ))}
               </select>
+              {renderError("sexo")}
             </div>
           </div>
 
+          {/* Contacto */}
           <div className="form-group">
-            <label>Contacto</label>
+            <label>Contacto *</label>
             <input
               type="text"
               name="contacto"
               value={formData.contacto}
               onChange={handleChange}
+              onBlur={handleBlur}
+              className={inputClass("contacto")}
             />
+            {renderError("contacto")}
           </div>
 
           <div className="form-row">
+            {/* Categoría */}
             <div className="form-group">
-              <label>Categoría</label>
+              <label>Categoría *</label>
               <select
                 name="categoria"
                 value={formData.categoria}
                 onChange={handleChange}
+                onBlur={handleBlur}
+                className={inputClass("categoria")}
               >
                 <option value="">Seleccione categoría</option>
-                <option value="Principiante">Principiante</option>
-                <option value="Amateur">Amateur</option>
-                <option value="Profesional">Profesional</option>
+                {CATEGORIAS.map((categoria) => (
+                  <option key={categoria} value={categoria}>
+                    {categoria}
+                  </option>
+                ))}
               </select>
+              {renderError("categoria")}
             </div>
+
+            {/* País */}
             <div className="form-group">
               <label>País *</label>
               <select
                 name="idPais"
                 value={formData.idPais}
                 onChange={handleChange}
-                required
+                onBlur={handleBlur}
+                className={inputClass("idPais")}
               >
                 <option value="">Seleccione un país</option>
                 {paises.map((p) => (
@@ -176,6 +303,7 @@ export default function ModalAtleta({
                   </option>
                 ))}
               </select>
+              {renderError("idPais")}
             </div>
           </div>
 
@@ -183,7 +311,16 @@ export default function ModalAtleta({
             <button type="button" className="btn-cancelar" onClick={onClose}>
               Cancelar
             </button>
-            <button type="submit" className="btn-guardar">
+            {/* BOTÓN DESHABILITADO SI HAY ERRORES */}
+            <button
+              type="submit"
+              className="btn-guardar"
+              disabled={!isFormValid}
+              style={{
+                opacity: isFormValid ? 1 : 0.5,
+                cursor: isFormValid ? "pointer" : "not-allowed",
+              }}
+            >
               Guardar
             </button>
           </div>

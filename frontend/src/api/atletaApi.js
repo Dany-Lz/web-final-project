@@ -8,7 +8,7 @@ const manejarRespuesta = async (res) => {
       // Intentamos leer el JSON del backend
       const errorData = await res.json();
       mensajeError = errorData.mensaje || errorData.message || mensajeError;
-    } catch (e) {
+    } catch {
       // Si no es JSON, leemos el texto plano
       try {
         const texto = await res.text();
@@ -22,8 +22,17 @@ const manejarRespuesta = async (res) => {
   return res;
 };
 
-export const obtenerAtletas = async () => {
-  const res = await fetch(API_URL);
+export const obtenerAtletas = async ({ page = 0, size = 10, busqueda = '', signal } = {}) => {
+  const params = new URLSearchParams();
+  params.set('page', String(page));
+  params.set('size', String(size));
+
+  const termino = (busqueda ?? '').trim();
+  if (termino) {
+    params.set('busqueda', termino);
+  }
+
+  const res = await fetch(`${API_URL}?${params.toString()}`, { signal });
   await manejarRespuesta(res);
   return res.json();
 };
@@ -34,6 +43,17 @@ export const eliminarAtleta = async (id) => {
   return true; // Si no lanzó error, se eliminó bien
 };
 
+export const consultarExistenciaAtleta = async (id) => {
+  const res = await fetch(`${API_URL}/${id}`);
+
+  // 404 significa que el ID está disponible para el alta.
+  if (res.status === 404) return false;
+
+  // Cualquier otro error se propaga con el mensaje del servidor.
+  await manejarRespuesta(res);
+  return true;
+};
+
 export const guardarAtleta = async (atleta, esEdicion) => {
   const url = esEdicion ? `${API_URL}/${atleta.numId}` : API_URL;
   const method = esEdicion ? 'PUT' : 'POST';
@@ -41,10 +61,9 @@ export const guardarAtleta = async (atleta, esEdicion) => {
   const res = await fetch(url, {
     method: method,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(atleta)
+    body: JSON.stringify(atleta),
   });
-  
+
   await manejarRespuesta(res);
   return res.json();
 };
-

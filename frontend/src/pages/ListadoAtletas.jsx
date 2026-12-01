@@ -1,25 +1,25 @@
 import { useState, useEffect } from "react";
-import {
-  Search,
-  Plus,
-  Eye,
-  Pencil,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Search, Plus, Eye, Pencil, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
 import { obtenerAtletas, eliminarAtleta } from "../api/atletaApi";
 import "./ListadoAtletas.css";
 import ModalAtleta from "../components/ModalAtleta";
 import ModalDetallesAtleta from "../components/ModalDetallesAtleta";
+import Paginacion from "../components/Paginacion";
 import { obtenerPaises } from "../api/paisApi";
+
+const TAMANO_PAGINA = 10;
 
 export default function ListadoAtletas() {
   const [atletas, setAtletas] = useState([]);
   const [paises, setPaises] = useState([]);
   const [busqueda, setBusqueda] = useState("");
+  const [busquedaDebounced, setBusquedaDebounced] = useState("");
+  const [page, setPage] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
 
   const [isDetallesOpen, setIsDetallesOpen] = useState(false);
@@ -27,27 +27,63 @@ export default function ListadoAtletas() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [atletaEditar, setAtletaEditar] = useState(null);
 
-  //Cargar datos del atleta
+  // Debounce de la búsqueda: al aplicarse, reinicia a la primera página
   useEffect(() => {
-    const cargarDatos = async () => {
+    if (busqueda === busquedaDebounced) return undefined;
+
+    const timer = setTimeout(() => {
+      setBusquedaDebounced(busqueda);
+      setPage(0);
+    }, 500); // ms de espera
+
+    return () => clearTimeout(timer); // Limpia el timer si el usuario sigue escribiendo
+  }, [busqueda, busquedaDebounced]);
+
+  // Carga de la página actual (con cancelación de respuestas obsoletas)
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const cargarAtletas = async () => {
+      setCargando(true);
+      setError("");
+
       try {
-        setCargando(true);
-        const data = await obtenerAtletas();
-        setAtletas(data);
-      } catch (error) {
-        console.error("Error al cargar atletas:", error);
-        Swal.fire(
-          "Error de conexión",
-          "No se pudieron cargar los atletas. Verifique que el servidor esté encendido.",
-          "error",
-        );
+        const data = await obtenerAtletas({
+          page,
+          size: TAMANO_PAGINA,
+          busqueda: busquedaDebounced,
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted) return;
+
+        const paginas = data.totalPages ?? 0;
+        setAtletas(data.content ?? []);
+        setTotalElements(data.totalElements ?? 0);
+        setTotalPages(paginas);
+
+        // Si la página quedó fuera de rango (p. ej. tras eliminar), ir a la última
+        const ultimaPagina = Math.max(paginas - 1, 0);
+        if (page > ultimaPagina) {
+          setPage(ultimaPagina);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setAtletas([]);
+        setTotalElements(0);
+        setTotalPages(0);
+        setError("No se pudieron cargar los atletas. Verifique que el servidor esté encendido.");
       } finally {
-        setCargando(false);
+        if (!controller.signal.aborted) {
+          setCargando(false);
+        }
       }
     };
 
-    cargarDatos();
-  }, [refresh]);
+    cargarAtletas();
+
+    return () => controller.abort();
+  }, [page, busquedaDebounced, refresh]);
 
   // Cargar Países (solo una vez al inicio)
   useEffect(() => {
@@ -55,8 +91,8 @@ export default function ListadoAtletas() {
       try {
         const data = await obtenerPaises();
         setPaises(data);
-      } catch (error) {
-        console.error("Error al cargar países para el select", error);
+      } catch {
+        setPaises([]);
       }
     };
     cargarPaises();
@@ -101,13 +137,6 @@ export default function ListadoAtletas() {
       }
     }
   };
-
-  const atletasFiltrados = atletas.filter(
-    (a) =>
-      a.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      a.apellidos.toLowerCase().includes(busqueda.toLowerCase()) ||
-      (a.pais && a.pais.nombre.toLowerCase().includes(busqueda.toLowerCase())),
-  );
 
   return (
     <div>
@@ -158,7 +187,17 @@ export default function ListadoAtletas() {
                   Cargando atletas...
                 </td>
               </tr>
-            ) : atletasFiltrados.length === 0 ? (
+            ) : error ? (
+              <tr>
+                <td
+                  colSpan="6"
+                  className="text-center tabla-error"
+                  style={{ padding: "2rem" }}
+                >
+                  {error}
+                </td>
+              </tr>
+            ) : atletas.length === 0 ? (
               <tr>
                 <td
                   colSpan="6"
@@ -169,7 +208,7 @@ export default function ListadoAtletas() {
                 </td>
               </tr>
             ) : (
-              atletasFiltrados.map((atleta) => (
+              atletas.map((atleta) => (
                 <tr key={atleta.numId}>
                   <td className="font-bold">
                     {atleta.nombre} {atleta.apellidos}
@@ -215,22 +254,17 @@ export default function ListadoAtletas() {
           </tbody>
         </table>
 
-        {/* Paginación (Visual) */}
-        <div className="paginacion">
-          <div>Mostrando {atletasFiltrados.length} registros</div>
-          <div className="paginacion-botones">
-            <button className="btn-pagina">
-              <ChevronLeft size={16} />
-            </button>
-            <button className="btn-pagina btn-pagina--activo">1</button>
-            <button className="btn-pagina">2</button>
-            <button className="btn-pagina">3</button>
-            <button className="btn-pagina">
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        </div>
+        {/* Paginación */}
+        <Paginacion
+          page={page}
+          size={TAMANO_PAGINA}
+          totalElements={totalElements}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          disabled={cargando}
+        />
       </div>
+
       <ModalDetallesAtleta
         isOpen={isDetallesOpen}
         onClose={() => setIsDetallesOpen(false)}
