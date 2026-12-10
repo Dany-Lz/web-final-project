@@ -15,6 +15,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -36,8 +38,12 @@ public class GlobalExceptionHandler {
                 mensajeLimpio = "Ya existe un país con ese ID.";
             } else if (dbMessage.contains("duplicate key") && dbMessage.contains("ciudad_pkey")) {
                 mensajeLimpio = "Ya existe una ciudad con este ID.";
+            } else if (dbMessage.contains("duplicate key") && dbMessage.contains("sede_pkey")) {
+                mensajeLimpio = mensajeIdDuplicadoSede(dbMessage);
             } else if (dbMessage.contains("sede_id_ciudad_fkey")) {
                 mensajeLimpio = "No se puede eliminar la ciudad porque tiene sedes asociadas.";
+            } else if (dbMessage.contains("competencia_id_sede_fkey")) {
+                mensajeLimpio = "No se puede eliminar la sede porque tiene competencias asociadas.";
             } else if (dbMessage.contains("violates check constraint")) {
                 if (dbMessage.contains("check_atleta_contacto")) {
                     mensajeLimpio = "El campo de contacto solo debe contener números, guiones, paréntesis o espacios, y tener entre 5 y 20 caracteres.";
@@ -106,6 +112,11 @@ public class GlobalExceptionHandler {
         return badRequest(ex.getMessage());
     }
 
+    @ExceptionHandler(ValidacionSedeException.class)
+    public ResponseEntity<Map<String, String>> handleValidacionSede(ValidacionSedeException ex) {
+        return badRequest(ex.getMessage());
+    }
+
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<Map<String, String>> handleRecursoNoEncontrado(RecursoNoEncontradoException ex) {
         return notFound(ex.getMessage());
@@ -122,6 +133,14 @@ public class GlobalExceptionHandler {
         Map<String, String> response = new HashMap<>();
         response.put("mensaje", "Ocurrió un error inesperado en el servidor.");
         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    private String mensajeIdDuplicadoSede(String dbMessage) {
+        Matcher matcher = Pattern.compile("Key \\(id_sede\\)=\\(([^)]+)\\)").matcher(dbMessage);
+        if (matcher.find()) {
+            return "Ya existe una sede con el ID " + matcher.group(1) + ".";
+        }
+        return "Ya existe una sede con este ID.";
     }
 
     private ResponseEntity<Map<String, String>> badRequest(String mensaje) {

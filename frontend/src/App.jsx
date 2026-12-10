@@ -4,6 +4,7 @@ import NotFound from "./pages/NotFound";
 import ListadoAtletas from './pages/ListadoAtletas';
 import ListadoPaises from './pages/ListadoPaises';
 import ListadoCiudades from './pages/ListadoCiudades';
+import ListadoSedes from './pages/ListadoSedes';
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <Route path="/atletas" element={<ListadoAtletas />} />
             <Route path="/paises" element={<ListadoPaises />} />
             <Route path="/ciudades" element={<ListadoCiudades />} />
+            <Route path="/sedes" element={<ListadoSedes />} />
           
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -6,6 +6,7 @@ import {
   guardarCiudad,
   obtenerCiudad,
   obtenerCiudades,
+  obtenerTodasLasCiudades,
 } from './ciudadApi';
 
 describe('obtenerCiudades', () => {
@@ -103,6 +104,88 @@ describe('obtenerCiudades', () => {
     await expect(obtenerCiudades({ page: -1 })).rejects.toThrow(
       'Los parámetros de paginación no son válidos.',
     );
+  });
+});
+
+describe('obtenerTodasLasCiudades', () => {
+  const bogota = {
+    id: 'BOG',
+    nombre: 'Bogotá',
+    idPais: 'COL',
+    nombrePais: 'Colombia',
+  };
+  const medellin = {
+    id: 'MED',
+    nombre: 'Medellín',
+    idPais: 'COL',
+    nombrePais: 'Colombia',
+  };
+  const cali = {
+    id: 'CALI',
+    nombre: 'Cali',
+    idPais: 'COL',
+    nombrePais: 'Colombia',
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('devuelve el contenido cuando el catálogo cabe en una página', async () => {
+    fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        content: [bogota, medellin],
+        totalPages: 1,
+      }),
+    });
+
+    await expect(obtenerTodasLasCiudades()).resolves.toEqual([bogota, medellin]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toBe('/api/ciudades?page=0&size=100');
+  });
+
+  it('concatena todas las páginas del catálogo', async () => {
+    fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [bogota], totalPages: 3 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [medellin], totalPages: 3 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [cali], totalPages: 3 }),
+      });
+
+    await expect(obtenerTodasLasCiudades()).resolves.toEqual([
+      bogota,
+      medellin,
+      cali,
+    ]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      '/api/ciudades?page=0&size=100',
+      '/api/ciudades?page=1&size=100',
+      '/api/ciudades?page=2&size=100',
+    ]);
+  });
+
+  it('propaga el error de una página posterior', async () => {
+    fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [bogota], totalPages: 2 }),
+      })
+      .mockRejectedValueOnce(new Error('Failed to fetch'));
+
+    await expect(obtenerTodasLasCiudades()).rejects.toThrow('Failed to fetch');
   });
 });
 
