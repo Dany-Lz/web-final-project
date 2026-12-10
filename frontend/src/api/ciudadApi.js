@@ -1,4 +1,5 @@
 const API_URL = '/api/ciudades';
+const TAMANO_CATALOGO = 100;
 
 const manejarRespuesta = async (res) => {
   if (!res.ok) {
@@ -37,6 +38,32 @@ export const obtenerCiudades = async ({
   const res = await fetch(`${API_URL}?${params.toString()}`, { signal });
   await manejarRespuesta(res);
   return res.json();
+};
+
+export const obtenerTodasLasCiudades = async ({ signal } = {}) => {
+  const primera = await obtenerCiudades({
+    page: 0,
+    size: TAMANO_CATALOGO,
+    signal,
+  });
+
+  const totalPages = Number(primera?.totalPages ?? 0);
+  if (totalPages <= 1) return primera?.content ?? [];
+
+  const paginasRestantes = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, indice) =>
+      obtenerCiudades({
+        page: indice + 1,
+        size: TAMANO_CATALOGO,
+        signal,
+      }),
+    ),
+  );
+
+  return [
+    ...(primera?.content ?? []),
+    ...paginasRestantes.flatMap((pagina) => pagina?.content ?? []),
+  ];
 };
 
 export const obtenerCiudad = async (id) => {
