@@ -33,14 +33,23 @@ selección solicitada, se detiene.
    5. **Vuelve a ejecutar los tests** y muestra el resultado final. Si fallan, no
       marques la tarea como completada y detente.
    6. **Marca la tarea** en el `task.md` cambiando `- [ ]` por `- [x]`.
-4. **Detente** al terminar la selección solicitada. No implementes tareas fuera
-   de lo pedido (ni la siguiente, ni el resto de la fase si solo se pidieron
-   tareas sueltas) salvo que el usuario lo pida explícitamente.
+4. **Detente siempre** al terminar la selección solicitada. No implementes
+   tareas fuera de lo pedido (ni la siguiente, ni el resto de la fase si solo se
+   pidieron tareas sueltas). Al finalizar, pregunta explícitamente si desea
+   continuar:
+   - si se pidió una **fase**, ofrece la **siguiente fase**;
+   - si se pidieron **tareas**, ofrece la **siguiente tarea** (o el resto del
+     rango/fase);
+   - si no quedan tareas pendientes, informa que se completó el `task.md`/fase.
+   No continúes hasta recibir una respuesta afirmativa explícita, aunque queden
+   tareas obvias.
 
 ## Reglas
 
 - Implementa exactamente lo solicitado: una tarea, varias o una fase. Nada de
   adelantar tareas no incluidas en la selección.
+- Detente siempre al terminar la selección y pregunta si continuar con la
+  siguiente tarea, tareas o fase; no encadenes trabajo sin confirmación.
 - Respeta el orden de dependencia del `task.md`; si una tarea depende de otra no
   solicitada, avísalo antes de continuar.
 - Tests primero si el proyecto es TDD; el test debe reflejar el criterio de la
