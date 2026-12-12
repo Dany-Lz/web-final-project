@@ -6,6 +6,7 @@ import {
   guardarSede,
   obtenerSede,
   obtenerSedes,
+  obtenerTodasLasSedes,
 } from './sedeApi';
 
 describe('obtenerSedes', () => {
@@ -103,6 +104,91 @@ describe('obtenerSedes', () => {
     await expect(obtenerSedes({ page: -1 })).rejects.toThrow(
       'Los parámetros de paginación no son válidos.',
     );
+  });
+});
+
+describe('obtenerTodasLasSedes', () => {
+  const estadio = {
+    id: 'EST',
+    nombre: 'Estadio El Campín',
+    idCiudad: 'BOG',
+    nombreCiudad: 'Bogotá',
+    nombrePais: 'Colombia',
+  };
+  const coliseo = {
+    id: 'COL',
+    nombre: 'Coliseo El Pueblo',
+    idCiudad: 'CALI',
+    nombreCiudad: 'Cali',
+    nombrePais: 'Colombia',
+  };
+  const atanasio = {
+    id: 'ATN',
+    nombre: 'Atanasio Girardot',
+    idCiudad: 'MED',
+    nombreCiudad: 'Medellín',
+    nombrePais: 'Colombia',
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('devuelve el contenido cuando el catálogo cabe en una página', async () => {
+    fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        content: [estadio, coliseo],
+        totalPages: 1,
+      }),
+    });
+
+    await expect(obtenerTodasLasSedes()).resolves.toEqual([estadio, coliseo]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0][0]).toBe('/api/sedes?page=0&size=100');
+  });
+
+  it('concatena todas las páginas del catálogo', async () => {
+    fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [estadio], totalPages: 3 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [coliseo], totalPages: 3 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [atanasio], totalPages: 3 }),
+      });
+
+    await expect(obtenerTodasLasSedes()).resolves.toEqual([
+      estadio,
+      coliseo,
+      atanasio,
+    ]);
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      '/api/sedes?page=0&size=100',
+      '/api/sedes?page=1&size=100',
+      '/api/sedes?page=2&size=100',
+    ]);
+  });
+
+  it('propaga el error de una página posterior', async () => {
+    fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ content: [estadio], totalPages: 2 }),
+      })
+      .mockRejectedValueOnce(new Error('Failed to fetch'));
+
+    await expect(obtenerTodasLasSedes()).rejects.toThrow('Failed to fetch');
   });
 });
 

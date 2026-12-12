@@ -1,0 +1,66 @@
+.tabla-toolbar--inscripciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tabla-toolbar--inscripciones .buscador-container {
+  flex: 1 1 260px;
+}
+
+.filtros-inscripciones {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filtro-inscripcion {
+  min-width: 165px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background-color: var(--color-blanco);
+  color: #374151;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+  transition: border 0.2s;
+}
+
+.filtro-inscripcion:focus {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
+
+.celda-principal {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.celda-secundaria {
+  margin-top: 2px;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.badge--completada {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.badge--pendiente {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.btn-marca {
+  color: #0ea5e9;
+}
+
+.acciones .btn-accion:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

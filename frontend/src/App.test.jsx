@@ -2,8 +2,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { obtenerCiudades } from './api/ciudadApi';
+import { obtenerEntrenadores } from './api/entrenadorApi';
 import { obtenerPaises } from './api/paisApi';
 import { obtenerSedes } from './api/sedeApi';
+import { obtenerCompetencias } from './api/competenciaApi';
+import { obtenerInscripciones } from './api/inscripcionApi';
+import { obtenerMarcas } from './api/marcaApi';
 
 vi.mock('./api/ciudadApi', () => ({
   obtenerCiudades: vi.fn(),
@@ -20,10 +24,47 @@ vi.mock('./api/paisApi', () => ({
 
 vi.mock('./api/sedeApi', () => ({
   obtenerSedes: vi.fn(),
+  obtenerTodasLasSedes: vi.fn(),
   eliminarSede: vi.fn(),
   guardarSede: vi.fn(),
   consultarExistenciaSede: vi.fn(),
   consultarUnicidadSede: vi.fn(),
+}));
+
+vi.mock('./api/competenciaApi', () => ({
+  obtenerCompetencias: vi.fn(),
+  obtenerCompetencia: vi.fn(),
+  obtenerTodasLasCompetencias: vi.fn(),
+  obtenerCompetenciasProgramadas: vi.fn(),
+  guardarCompetencia: vi.fn(),
+  cambiarEstadoCompetencia: vi.fn(),
+  eliminarCompetencia: vi.fn(),
+}));
+
+vi.mock('./api/inscripcionApi', () => ({
+  obtenerInscripciones: vi.fn(),
+  obtenerInscripcion: vi.fn(),
+  guardarInscripcion: vi.fn(),
+  eliminarInscripcion: vi.fn(),
+}));
+
+vi.mock('./api/marcaApi', () => ({
+  obtenerMarcas: vi.fn(),
+  obtenerMarca: vi.fn(),
+  guardarMarca: vi.fn(),
+  eliminarMarca: vi.fn(),
+}));
+
+vi.mock('./api/tipoPruebaApi', () => ({
+  obtenerTiposPrueba: vi.fn(),
+}));
+
+vi.mock('./api/entrenadorApi', () => ({
+  obtenerEntrenadores: vi.fn(),
+  obtenerEntrenador: vi.fn(),
+  eliminarEntrenador: vi.fn(),
+  guardarEntrenador: vi.fn(),
+  consultarExistenciaEntrenador: vi.fn(),
 }));
 
 vi.mock('./api/atletaApi', () => ({
@@ -48,6 +89,34 @@ beforeEach(() => {
     totalPages: 0,
   });
   obtenerSedes.mockResolvedValue({
+    content: [],
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+  });
+  obtenerEntrenadores.mockResolvedValue({
+    content: [],
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+  });
+  obtenerCompetencias.mockResolvedValue({
+    content: [],
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+  });
+  obtenerInscripciones.mockResolvedValue({
+    content: [],
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+  });
+  obtenerMarcas.mockResolvedValue({
     content: [],
     page: 0,
     size: 10,
@@ -96,5 +165,105 @@ describe('Navegación a Sedes', () => {
       expect.objectContaining({ page: 0, size: 10 }),
     );
     await waitFor(() => expect(window.location.pathname).toBe('/sedes'));
+  });
+});
+
+describe('Navegación a Entrenadores', () => {
+  it('el sidebar enlaza a /entrenadores y renderiza el listado', async () => {
+    window.history.pushState({}, '', '/paises');
+
+    render(<App />);
+
+    const enlace = screen.getByRole('link', { name: 'Entrenadores' });
+    expect(enlace).toHaveAttribute('href', '/entrenadores');
+
+    fireEvent.click(enlace);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Gestión de Entrenadores' }),
+    ).toBeInTheDocument();
+    expect(obtenerEntrenadores).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 0, size: 10 }),
+    );
+    await waitFor(() => expect(window.location.pathname).toBe('/entrenadores'));
+  });
+});
+
+describe('Navegación a Competencias', () => {
+  it('el sidebar enlaza a /competencias y renderiza el listado', async () => {
+    window.history.pushState({}, '', '/paises');
+
+    render(<App />);
+
+    const enlace = screen.getByRole('link', { name: 'Competencias' });
+    expect(enlace).toHaveAttribute('href', '/competencias');
+
+    fireEvent.click(enlace);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Gestión de Competencias' }),
+    ).toBeInTheDocument();
+    expect(obtenerCompetencias).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 0, size: 10 }),
+    );
+    expect(
+      screen.getByPlaceholderText('Buscar por nombre, sede o ciudad...'),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(window.location.pathname).toBe('/competencias'),
+    );
+  });
+});
+
+describe('Navegación a Inscripciones', () => {
+  it('el sidebar enlaza a /inscripciones y renderiza el listado', async () => {
+    window.history.pushState({}, '', '/paises');
+
+    render(<App />);
+
+    const enlace = screen.getByRole('link', { name: 'Inscripciones' });
+    expect(enlace).toHaveAttribute('href', '/inscripciones');
+
+    fireEvent.click(enlace);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Gestión de Inscripciones' }),
+    ).toBeInTheDocument();
+    expect(obtenerInscripciones).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 0, size: 10 }),
+    );
+    expect(
+      screen.getByPlaceholderText('Buscar por atleta o CI...'),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(window.location.pathname).toBe('/inscripciones'),
+    );
+  });
+});
+
+describe('Navegación a Marcas', () => {
+  it('el sidebar enlaza a /marcas y renderiza el listado', async () => {
+    window.history.pushState({}, '', '/paises');
+
+    render(<App />);
+
+    const enlace = screen.getByRole('link', { name: 'Marcas' });
+    expect(enlace).toHaveAttribute('href', '/marcas');
+
+    fireEvent.click(enlace);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Gestión de Marcas' }),
+    ).toBeInTheDocument();
+    expect(obtenerMarcas).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 0, size: 10 }),
+    );
+    expect(
+      screen.getByPlaceholderText('Buscar por atleta, CI o competencia...'),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText('No se encontraron marcas'),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(window.location.pathname).toBe('/marcas'));
   });
 });

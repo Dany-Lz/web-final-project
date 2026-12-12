@@ -1,4 +1,4 @@
-# Spec NNN — <Nombre de la funcionalidad>
+# Spec NN — <Nombre de la funcionalidad>
 
 ## Contexto y objetivo
 <Qué problema resuelve y por qué merece la pena. Un párrafo.>

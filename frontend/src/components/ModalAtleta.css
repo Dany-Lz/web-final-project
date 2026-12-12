@@ -154,3 +154,8 @@
   margin-top: 4px;
   display: block;
 }
+
+.modal-ayuda {
+  color: #64748b;
+  font-size: 0.8rem;
+}
