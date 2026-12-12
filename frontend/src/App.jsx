@@ -5,6 +5,10 @@ import ListadoAtletas from './pages/ListadoAtletas';
 import ListadoPaises from './pages/ListadoPaises';
 import ListadoCiudades from './pages/ListadoCiudades';
 import ListadoSedes from './pages/ListadoSedes';
+import ListadoEntrenadores from './pages/ListadoEntrenadores';
+import ListadoCompetencias from './pages/ListadoCompetencias';
+import ListadoInscripciones from './pages/ListadoInscripciones';
+import ListadoMarcas from './pages/ListadoMarcas';
 
 function App() {
   return (
@@ -21,6 +25,10 @@ function App() {
             <Route path="/paises" element={<ListadoPaises />} />
             <Route path="/ciudades" element={<ListadoCiudades />} />
             <Route path="/sedes" element={<ListadoSedes />} />
+            <Route path="/entrenadores" element={<ListadoEntrenadores />} />
+            <Route path="/competencias" element={<ListadoCompetencias />} />
+            <Route path="/inscripciones" element={<ListadoInscripciones />} />
+            <Route path="/marcas" element={<ListadoMarcas />} />
           
             <Route path="*" element={<NotFound />} />
           </Routes>

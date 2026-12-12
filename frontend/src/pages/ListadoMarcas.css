@@ -1,0 +1,55 @@
+.tabla-toolbar--marcas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tabla-toolbar--marcas .buscador-container {
+  flex: 1 1 300px;
+}
+
+.filtro-tipo {
+  min-width: 180px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background-color: var(--color-blanco);
+  color: #374151;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+  transition: border 0.2s;
+}
+
+.filtro-tipo:focus {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
+
+.page-header .btn-nuevo {
+  text-decoration: none;
+}
+
+.celda-valor {
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge--programada {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge--en-curso {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.badge--finalizada {
+  background-color: #f1f5f9;
+  color: #475569;
+}
