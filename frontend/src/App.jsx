@@ -9,6 +9,7 @@ import ListadoEntrenadores from './pages/ListadoEntrenadores';
 import ListadoCompetencias from './pages/ListadoCompetencias';
 import ListadoInscripciones from './pages/ListadoInscripciones';
 import ListadoMarcas from './pages/ListadoMarcas';
+import Reportes from './pages/Reportes';
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
             <Route path="/competencias" element={<ListadoCompetencias />} />
             <Route path="/inscripciones" element={<ListadoInscripciones />} />
             <Route path="/marcas" element={<ListadoMarcas />} />
+            <Route path="/reportes" element={<Reportes />} />
           
             <Route path="*" element={<NotFound />} />
           </Routes>

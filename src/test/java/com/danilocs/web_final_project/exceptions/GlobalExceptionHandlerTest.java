@@ -425,4 +425,23 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
         assertEquals("La inscripción indicada no existe.", respuesta.getBody().get("mensaje"));
     }
+
+    @Test
+    void validacionReporteResponde400ConMensajeEnEspanol() {
+        ResponseEntity<Map<String, String>> respuesta = handler.handleValidacionReporte(
+                new ValidacionReporteException("La competencia es obligatoria."));
+
+        assertEquals(HttpStatus.BAD_REQUEST, respuesta.getStatusCode());
+        assertEquals("La competencia es obligatoria.", respuesta.getBody().get("mensaje"));
+    }
+
+    @Test
+    void errorInesperadoDeReporteResponde500SinDetallesInternos() {
+        ResponseEntity<Map<String, String>> respuesta = handler.handleGeneralErrors(
+                new RuntimeException("SQL interno no debe exponerse"));
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, respuesta.getStatusCode());
+        assertEquals("Ocurrió un error inesperado en el servidor.",
+                respuesta.getBody().get("mensaje"));
+    }
 }

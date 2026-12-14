@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface CompetenciaRepository extends JpaRepository<Competencia, String> {
 
@@ -37,4 +39,14 @@ public interface CompetenciaRepository extends JpaRepository<Competencia, String
 
     @Query(value = "SELECT COUNT(*) FROM inscripcion WHERE id_comp = :id", nativeQuery = true)
     long contarInscripciones(@Param("id") String id);
+
+    @Query("""
+            SELECT c FROM Competencia c
+            WHERE c.estado IN ('En curso', 'Finalizada')
+            ORDER BY CASE WHEN c.fechaInicio IS NULL THEN 1 ELSE 0 END ASC,
+                     c.fechaInicio DESC,
+                     c.nombre ASC,
+                     c.id ASC
+            """)
+    List<Competencia> buscarElegibles();
 }

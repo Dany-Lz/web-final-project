@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface MarcaRepository extends JpaRepository<Marca, String> {
 
@@ -60,4 +62,43 @@ public interface MarcaRepository extends JpaRepository<Marca, String> {
             WHERE id_marca ~ '^M[0-9]{3}$'
             """, nativeQuery = true)
     long obtenerMaximoNumero();
+
+    @Query("""
+            SELECT m FROM Marca m
+            JOIN FETCH m.inscripcion i
+            JOIN FETCH i.atleta a
+            JOIN FETCH i.competencia c
+            JOIN FETCH m.tipoPrueba tp
+            WHERE c.id = :idComp
+              AND m.puesto IS NOT NULL
+              AND m.puesto BETWEEN 1 AND 3
+            ORDER BY tp.nombre ASC,
+                     tp.idTipoPrueba ASC,
+                     m.puesto ASC,
+                     a.apellidos ASC,
+                     a.nombre ASC,
+                     a.id ASC,
+                     m.idMarca ASC
+            """)
+    List<Marca> buscarPodio(@Param("idComp") String idComp);
+
+    @Query("""
+            SELECT m FROM Marca m
+            JOIN FETCH m.inscripcion i
+            JOIN FETCH i.atleta a
+            JOIN FETCH i.competencia c
+            JOIN FETCH m.tipoPrueba tp
+            WHERE m.idAtleta = :idAtleta
+              AND tp.idTipoPrueba = :idTipoPrueba
+              AND c.estado IN ('En curso', 'Finalizada')
+              AND m.valorMarca IS NOT NULL
+            ORDER BY CASE WHEN c.fechaInicio IS NULL THEN 1 ELSE 0 END ASC,
+                     c.fechaInicio ASC,
+                     CASE WHEN m.fechaRegMarca IS NULL THEN 1 ELSE 0 END ASC,
+                     m.fechaRegMarca ASC,
+                     c.id ASC,
+                     m.idMarca ASC
+            """)
+    List<Marca> buscarProgresion(@Param("idAtleta") String idAtleta,
+                                 @Param("idTipoPrueba") Integer idTipoPrueba);
 }

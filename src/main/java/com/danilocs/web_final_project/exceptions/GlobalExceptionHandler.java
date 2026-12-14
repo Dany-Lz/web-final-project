@@ -190,6 +190,11 @@ public class GlobalExceptionHandler {
         return badRequest(ex.getMessage());
     }
 
+    @ExceptionHandler(ValidacionReporteException.class)
+    public ResponseEntity<Map<String, String>> handleValidacionReporte(ValidacionReporteException ex) {
+        return badRequest(ex.getMessage());
+    }
+
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<Map<String, String>> handleRecursoNoEncontrado(RecursoNoEncontradoException ex) {
         return notFound(ex.getMessage());
@@ -235,4 +240,5 @@ public class GlobalExceptionHandler {
         response.put("mensaje", mensaje);
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
+
 }
