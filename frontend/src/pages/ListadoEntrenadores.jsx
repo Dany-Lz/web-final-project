@@ -6,6 +6,7 @@ import {
   obtenerEntrenador,
   obtenerEntrenadores,
 } from '../api/entrenadorApi';
+import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import ModalEntrenador from '../components/ModalEntrenador';
 import Paginacion from '../components/Paginacion';
@@ -20,6 +21,7 @@ const textoInscripciones = (cantidad) =>
     : `${cantidad} inscripciones quedarán sin entrenador`;
 
 export default function ListadoEntrenadores() {
+  const { puedeGestionar } = useAuth();
   const [entrenadores, setEntrenadores] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [busquedaDebounced, setBusquedaDebounced] = useState('');
@@ -182,9 +184,11 @@ export default function ListadoEntrenadores() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Gestión de Entrenadores</h1>
-        <button className="btn-nuevo" onClick={handleNuevo}>
-          <Plus size={20} /> Nuevo Entrenador
-        </button>
+        {puedeGestionar && (
+          <button className="btn-nuevo" onClick={handleNuevo}>
+            <Plus size={20} /> Nuevo Entrenador
+          </button>
+        )}
       </div>
 
       <div className="tabla-card">
@@ -208,7 +212,7 @@ export default function ListadoEntrenadores() {
               <th>Nombre</th>
               <th>Apellidos</th>
               <th>Dirección</th>
-              <th className="text-center">Acciones</th>
+              {puedeGestionar && <th className="text-center">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -243,24 +247,26 @@ export default function ListadoEntrenadores() {
                   <td>{entrenador.nombre}</td>
                   <td>{entrenador.apellidos}</td>
                   <td>{entrenador.direccion || '---'}</td>
-                  <td>
-                    <div className="acciones">
-                      <button
-                        className="btn-accion btn-editar"
-                        title="Editar"
-                        onClick={() => handleEditar(entrenador)}
-                      >
-                        <Pencil size={18} />
-                      </button>
-                      <button
-                        className="btn-accion btn-eliminar"
-                        title="Eliminar"
-                        onClick={() => handleEliminar(entrenador)}
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
+                  {puedeGestionar && (
+                    <td>
+                      <div className="acciones">
+                        <button
+                          className="btn-accion btn-editar"
+                          title="Editar"
+                          onClick={() => handleEditar(entrenador)}
+                        >
+                          <Pencil size={18} />
+                        </button>
+                        <button
+                          className="btn-accion btn-eliminar"
+                          title="Eliminar"
+                          onClick={() => handleEliminar(entrenador)}
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

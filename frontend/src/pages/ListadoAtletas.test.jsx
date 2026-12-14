@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { renderConSesion } from '../test/renderConSesion';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Swal from 'sweetalert2';
 import { obtenerAtletas, eliminarAtleta } from '../api/atletaApi';
@@ -56,7 +57,7 @@ describe('ListadoAtletas', () => {
   it('carga la primera página con 10 registros y muestra el rango', async () => {
     obtenerAtletas.mockResolvedValue(pagina([atletaA], 0, 1, 1));
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
 
     expect(await screen.findByText('Ana Alfa')).toBeInTheDocument();
     expect(screen.getByText('Mostrando 1–1 de 1')).toBeInTheDocument();
@@ -68,7 +69,7 @@ describe('ListadoAtletas', () => {
   it('muestra el estado vacío cuando no hay resultados', async () => {
     obtenerAtletas.mockResolvedValue(pagina([], 0, 0, 0));
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
 
     expect(await screen.findByText('No se encontraron atletas.')).toBeInTheDocument();
     expect(screen.getByText('Mostrando 0–0 de 0')).toBeInTheDocument();
@@ -77,7 +78,7 @@ describe('ListadoAtletas', () => {
   it('muestra un error distinto del estado vacío', async () => {
     obtenerAtletas.mockRejectedValue(new Error('fallo de red'));
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
 
     expect(
       await screen.findByText(
@@ -92,7 +93,7 @@ describe('ListadoAtletas', () => {
       .mockResolvedValueOnce(pagina([atletaA], 0, 20, 2))
       .mockResolvedValueOnce(pagina([atletaB], 1, 20, 2));
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
     await screen.findByText('Ana Alfa');
 
     fireEvent.click(screen.getByRole('button', { name: '2' }));
@@ -109,7 +110,7 @@ describe('ListadoAtletas', () => {
       .mockResolvedValueOnce(pagina([atletaB], 2, 30, 3))
       .mockResolvedValueOnce(pagina([atletaA], 0, 1, 1));
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
     await screen.findByText('Ana Alfa');
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -134,7 +135,7 @@ describe('ListadoAtletas', () => {
       .mockResolvedValueOnce(pagina([atletaA], 0, 1, 1));
     eliminarAtleta.mockResolvedValue(true);
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
     await screen.findByText('Ana Alfa');
 
     fireEvent.click(screen.getByRole('button', { name: '2' }));
@@ -158,7 +159,7 @@ describe('ListadoAtletas', () => {
         }),
     );
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
 
     expect(screen.getByText('Cargando atletas...')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
@@ -173,7 +174,7 @@ describe('ListadoAtletas', () => {
   it('no muestra botones de página fuera del total real', async () => {
     obtenerAtletas.mockResolvedValue(pagina([atletaA], 0, 1, 1));
 
-    render(<ListadoAtletas />);
+    renderConSesion(<ListadoAtletas />);
     await screen.findByText('Ana Alfa');
 
     expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();

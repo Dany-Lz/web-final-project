@@ -4,6 +4,7 @@ import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { eliminarMarca, obtenerMarcas } from '../api/marcaApi';
 import { obtenerTiposPrueba } from '../api/tipoPruebaApi';
+import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import './ListadoMarcas.css';
 import ModalMarca from '../components/ModalMarca';
@@ -41,6 +42,7 @@ const claseEstado = (estado) => {
 };
 
 export default function ListadoMarcas() {
+  const { puedeGestionar } = useAuth();
   const [marcas, setMarcas] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [busquedaDebounced, setBusquedaDebounced] = useState('');
@@ -231,9 +233,11 @@ export default function ListadoMarcas() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Gestión de Marcas</h1>
-        <Link className="btn-nuevo" to="/inscripciones">
-          <Plus size={20} /> Añadir marca desde Inscripciones
-        </Link>
+        {puedeGestionar && (
+          <Link className="btn-nuevo" to="/inscripciones">
+            <Plus size={20} /> Añadir marca desde Inscripciones
+          </Link>
+        )}
       </div>
 
       <div className="tabla-card">
@@ -273,7 +277,7 @@ export default function ListadoMarcas() {
               <th>Valor</th>
               <th>Puesto</th>
               <th>Fecha de registro</th>
-              <th className="text-center">Acciones</th>
+              {puedeGestionar && <th className="text-center">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -333,6 +337,7 @@ export default function ListadoMarcas() {
                   </td>
                   <td>{marca.puesto ?? '—'}</td>
                   <td>{formatFecha(marca.fechaRegMarca)}</td>
+                  {puedeGestionar && (
                   <td>
                     <div className="acciones">
                       <button
@@ -351,6 +356,7 @@ export default function ListadoMarcas() {
                       </button>
                     </div>
                   </td>
+                  )}
                 </tr>
               ))
             )}

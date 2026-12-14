@@ -1,9 +1,15 @@
-const API_URL = '/api/ciudades';
+﻿import { API_BASE } from '../config';
+import { fetchAutenticado } from './http';
+
+const API_URL = `${API_BASE}/ciudades`;
 const TAMANO_CATALOGO = 100;
+
+const solicitar = (url, opciones = {}) =>
+  fetchAutenticado(url, opciones, { lanzarError: false });
 
 const manejarRespuesta = async (res) => {
   if (!res.ok) {
-    let mensajeError = 'Ocurrió un error en el servidor.';
+    let mensajeError = 'OcurriÃ³ un error en el servidor.';
     try {
       const errorData = await res.json();
       mensajeError = errorData.mensaje || errorData.message || mensajeError;
@@ -35,7 +41,7 @@ export const obtenerCiudades = async ({
     params.set('busqueda', termino);
   }
 
-  const res = await fetch(`${API_URL}?${params.toString()}`, { signal });
+  const res = await solicitar(`${API_URL}?${params.toString()}`, { signal });
   await manejarRespuesta(res);
   return res.json();
 };
@@ -67,15 +73,15 @@ export const obtenerTodasLasCiudades = async ({ signal } = {}) => {
 };
 
 export const obtenerCiudad = async (id) => {
-  const res = await fetch(`${API_URL}/${id}`);
+  const res = await solicitar(`${API_URL}/${id}`);
   await manejarRespuesta(res);
   return res.json();
 };
 
 export const consultarExistenciaCiudad = async (id) => {
-  const res = await fetch(`${API_URL}/${id}`);
+  const res = await solicitar(`${API_URL}/${id}`);
 
-  // 404 significa que el ID está disponible para el alta.
+  // 404 significa que el ID estÃ¡ disponible para el alta.
   if (res.status === 404) return false;
 
   // Cualquier otro error se propaga con el mensaje del servidor.
@@ -97,7 +103,7 @@ export const consultarUnicidadCiudad = async ({
     params.set('idExcluir', excluir);
   }
 
-  const res = await fetch(`${API_URL}/unicidad?${params.toString()}`);
+  const res = await solicitar(`${API_URL}/unicidad?${params.toString()}`);
   await manejarRespuesta(res);
   return res.json();
 };
@@ -106,7 +112,7 @@ export const guardarCiudad = async (ciudad, esEdicion) => {
   const url = esEdicion ? `${API_URL}/${ciudad.id}` : API_URL;
   const method = esEdicion ? 'PUT' : 'POST';
 
-  const res = await fetch(url, {
+  const res = await solicitar(url, {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(ciudad),
@@ -117,7 +123,8 @@ export const guardarCiudad = async (ciudad, esEdicion) => {
 };
 
 export const eliminarCiudad = async (id) => {
-  const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+  const res = await solicitar(`${API_URL}/${id}`, { method: 'DELETE' });
   await manejarRespuesta(res);
   return true;
 };
+

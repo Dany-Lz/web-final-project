@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { renderConSesion } from '../test/renderConSesion';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import Swal from 'sweetalert2';
@@ -76,7 +77,7 @@ const pagina = (content, page, totalElements, totalPages) => ({
 });
 
 const renderListado = () =>
-  render(
+  renderConSesion(
     <MemoryRouter>
       <ListadoMarcas />
     </MemoryRouter>,

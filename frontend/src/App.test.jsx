@@ -80,6 +80,15 @@ vi.mock('sweetalert2', () => ({
 
 beforeEach(() => {
   vi.resetAllMocks();
+  localStorage.setItem(
+    'sportapp-sesion',
+    JSON.stringify({
+      token: 'token-de-prueba',
+      usuario: 'admin',
+      correo: 'admin@example.com',
+      rol: 'ADMINISTRADOR',
+    }),
+  );
   obtenerPaises.mockResolvedValue([]);
   obtenerCiudades.mockResolvedValue({
     content: [],
@@ -126,6 +135,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  localStorage.clear();
   window.history.pushState({}, '', '/');
 });
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Search, Plus, Eye, Pencil, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
 import { obtenerAtletas, eliminarAtleta } from "../api/atletaApi";
+import { useAuth } from "../auth/useAuth";
 import "./ListadoAtletas.css";
 import ModalAtleta from "../components/ModalAtleta";
 import ModalDetallesAtleta from "../components/ModalDetallesAtleta";
@@ -11,6 +12,7 @@ import { obtenerPaises } from "../api/paisApi";
 const TAMANO_PAGINA = 10;
 
 export default function ListadoAtletas() {
+  const { puedeGestionar } = useAuth();
   const [atletas, setAtletas] = useState([]);
   const [paises, setPaises] = useState([]);
   const [busqueda, setBusqueda] = useState("");
@@ -143,9 +145,11 @@ export default function ListadoAtletas() {
       {/* Cabecera */}
       <div className="page-header">
         <h1 className="page-title">Gestión de Atletas</h1>
-        <button className="btn-nuevo" onClick={handleNuevo}>
-          <Plus size={20} /> Nuevo Atleta
-        </button>
+        {puedeGestionar && (
+          <button className="btn-nuevo" onClick={handleNuevo}>
+            <Plus size={20} /> Nuevo Atleta
+          </button>
+        )}
       </div>
 
       {/* Contenedor de la Tabla */}
@@ -230,22 +234,26 @@ export default function ListadoAtletas() {
                       >
                         <Eye size={18} />
                       </button>
-                      <button
-                        className="btn-accion btn-editar"
-                        title="Editar"
-                        onClick={() => handleEditar(atleta)}
-                      >
-                        <Pencil size={18} />
-                      </button>
-                      <button
-                        onClick={() =>
-                          handleEliminar(atleta.numId, atleta.nombre)
-                        }
-                        className="btn-accion btn-eliminar"
-                        title="Eliminar"
-                      >
-                        <Trash2 size={18} />
-                      </button>
+                      {puedeGestionar && (
+                        <>
+                          <button
+                            className="btn-accion btn-editar"
+                            title="Editar"
+                            onClick={() => handleEditar(atleta)}
+                          >
+                            <Pencil size={18} />
+                          </button>
+                          <button
+                            onClick={() =>
+                              handleEliminar(atleta.numId, atleta.nombre)
+                            }
+                            className="btn-accion btn-eliminar"
+                            title="Eliminar"
+                          >
+                            <Trash2 size={18} />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>

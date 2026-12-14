@@ -7,6 +7,7 @@ import {
   obtenerCompetencia,
   obtenerCompetencias,
 } from '../api/competenciaApi';
+import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import './ListadoCompetencias.css';
 import ModalCompetencia from '../components/ModalCompetencia';
@@ -28,6 +29,7 @@ const claseEstado = (estado) => {
 };
 
 export default function ListadoCompetencias() {
+  const { puedeGestionar } = useAuth();
   const [competencias, setCompetencias] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [busquedaDebounced, setBusquedaDebounced] = useState('');
@@ -253,9 +255,11 @@ export default function ListadoCompetencias() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Gestión de Competencias</h1>
-        <button className="btn-nuevo" onClick={handleNuevo}>
-          <Plus size={20} /> Nueva Competencia
-        </button>
+        {puedeGestionar && (
+          <button className="btn-nuevo" onClick={handleNuevo}>
+            <Plus size={20} /> Nueva Competencia
+          </button>
+        )}
       </div>
 
       <div className="tabla-card">
@@ -294,7 +298,7 @@ export default function ListadoCompetencias() {
               <th>Fin previsto</th>
               <th>Sede</th>
               <th>Ciudad</th>
-              <th className="text-center">Acciones</th>
+              {puedeGestionar && <th className="text-center">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -336,6 +340,7 @@ export default function ListadoCompetencias() {
                   <td>{formatFecha(competencia.fechaFin)}</td>
                   <td>{competencia.nombreSede}</td>
                   <td>{competencia.nombreCiudad}</td>
+                  {puedeGestionar && (
                   <td>
                     <div className="acciones">
                       {competencia.estado === 'Programada' && (
@@ -376,6 +381,7 @@ export default function ListadoCompetencias() {
                       </button>
                     </div>
                   </td>
+                  )}
                 </tr>
               ))
             )}

@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { renderConSesion } from '../test/renderConSesion';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Swal from 'sweetalert2';
 import {
@@ -80,7 +81,7 @@ describe('ListadoEntrenadores — carga y estados', () => {
   it('carga la primera página y muestra la tabla con el rango', async () => {
     obtenerEntrenadores.mockResolvedValue(pagina([ana], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
 
     expect(await screen.findByText('Ana')).toBeInTheDocument();
 
@@ -110,7 +111,7 @@ describe('ListadoEntrenadores — carga y estados', () => {
   it('muestra un guion cuando la dirección está ausente', async () => {
     obtenerEntrenadores.mockResolvedValue(pagina([luis], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
 
     expect(await screen.findByText('Luis')).toBeInTheDocument();
     expect(screen.getByText('---')).toBeInTheDocument();
@@ -119,7 +120,7 @@ describe('ListadoEntrenadores — carga y estados', () => {
   it('muestra el vacío solo cuando el total es cero', async () => {
     obtenerEntrenadores.mockResolvedValue(pagina([], 0, 0, 0));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
 
     expect(
       await screen.findByText('No se encontraron entrenadores'),
@@ -132,7 +133,7 @@ describe('ListadoEntrenadores — carga y estados', () => {
       new Error('No se pudo conectar con el servidor.'),
     );
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
 
     expect(
       await screen.findByText(
@@ -153,7 +154,7 @@ describe('ListadoEntrenadores — carga y estados', () => {
         }),
     );
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
 
     expect(screen.getByText('Cargando entrenadores...')).toBeInTheDocument();
     expect(
@@ -178,7 +179,7 @@ describe('ListadoEntrenadores — búsqueda y paginación', () => {
       .mockResolvedValueOnce(pagina([ana], 2, 30, 3))
       .mockResolvedValueOnce(pagina([ana], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -206,7 +207,7 @@ describe('ListadoEntrenadores — búsqueda y paginación', () => {
       .mockResolvedValueOnce(pagina([ana], 0, 20, 2))
       .mockResolvedValueOnce(pagina([luis], 1, 20, 2));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.change(buscador(), { target: { value: 'pe' } });
@@ -243,7 +244,7 @@ describe('ListadoEntrenadores — búsqueda y paginación', () => {
           }),
       );
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await waitFor(() => expect(resolverVieja).toBeTypeOf('function'));
 
     fireEvent.change(buscador(), { target: { value: 'go' } });
@@ -269,7 +270,7 @@ describe('ListadoEntrenadores — búsqueda y paginación', () => {
       .mockResolvedValueOnce(pagina([ana], 0, 20, 2))
       .mockResolvedValueOnce(pagina([luis], 1, 20, 2));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     expect(
@@ -299,7 +300,7 @@ describe('ListadoEntrenadores — búsqueda y paginación', () => {
       .mockResolvedValueOnce(pagina([], 0, 15, 2))
       .mockResolvedValueOnce(pagina([luis], 1, 15, 2));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
 
     expect(await screen.findByText('Luis')).toBeInTheDocument();
     expect(obtenerEntrenadores).toHaveBeenLastCalledWith(
@@ -315,7 +316,7 @@ describe('ListadoEntrenadores — borrado', () => {
       .mockResolvedValueOnce(pagina([ana], 0, 2, 1))
       .mockResolvedValueOnce(pagina([luis], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.change(buscador(), { target: { value: 'pe' } });
@@ -366,7 +367,7 @@ describe('ListadoEntrenadores — borrado', () => {
     Swal.fire.mockResolvedValue({ isConfirmed: false });
     obtenerEntrenadores.mockResolvedValue(pagina([ana], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -384,7 +385,7 @@ describe('ListadoEntrenadores — borrado', () => {
       .mockResolvedValueOnce(pagina([ana], 0, 1, 1))
       .mockResolvedValueOnce(pagina([luis], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.change(buscador(), { target: { value: 'pe' } });
@@ -422,7 +423,7 @@ describe('ListadoEntrenadores — borrado', () => {
       eliminarEntrenador.mockRejectedValue(error);
       obtenerEntrenadores.mockResolvedValue(pagina([ana], 0, 1, 1));
 
-      render(<ListadoEntrenadores />);
+      renderConSesion(<ListadoEntrenadores />);
       await screen.findByText('Ana');
 
       fireEvent.click(screen.getByTitle('Eliminar'));
@@ -441,7 +442,7 @@ describe('ListadoEntrenadores — borrado', () => {
     );
     obtenerEntrenadores.mockResolvedValue(pagina([ana], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -460,7 +461,7 @@ describe('ListadoEntrenadores — borrado', () => {
       .mockResolvedValueOnce(pagina([], 1, 1, 1))
       .mockResolvedValueOnce(pagina([ana], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.click(screen.getByRole('button', { name: '2' }));
@@ -484,7 +485,7 @@ describe('ListadoEntrenadores — modal', () => {
   it('abre el modal de alta y recarga al guardar', async () => {
     obtenerEntrenadores.mockResolvedValue(pagina([ana], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nuevo Entrenador' }));
@@ -500,7 +501,7 @@ describe('ListadoEntrenadores — modal', () => {
   it('abre el modal de edición con el entrenador seleccionado', async () => {
     obtenerEntrenadores.mockResolvedValue(pagina([ana], 0, 1, 1));
 
-    render(<ListadoEntrenadores />);
+    renderConSesion(<ListadoEntrenadores />);
     await screen.findByText('Ana');
 
     fireEvent.click(screen.getByTitle('Editar'));

@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { renderConSesion } from '../test/renderConSesion';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Swal from 'sweetalert2';
 import { eliminarCiudad, obtenerCiudades } from '../api/ciudadApi';
@@ -64,7 +65,7 @@ describe('ListadoCiudades — carga y estados', () => {
   it('carga la primera página y muestra la tabla con ID, nombre y país', async () => {
     obtenerCiudades.mockResolvedValue(pagina([bogota], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
 
     expect(await screen.findByText('Bogotá')).toBeInTheDocument();
 
@@ -84,7 +85,7 @@ describe('ListadoCiudades — carga y estados', () => {
   it('muestra el estado vacío cuando no hay ciudades', async () => {
     obtenerCiudades.mockResolvedValue(pagina([], 0, 0, 0));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
 
     expect(
       await screen.findByText('No se encontraron ciudades.'),
@@ -95,7 +96,7 @@ describe('ListadoCiudades — carga y estados', () => {
   it('muestra un error distinto del estado vacío', async () => {
     obtenerCiudades.mockRejectedValue(new Error('fallo de red'));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
 
     expect(
       await screen.findByText(
@@ -110,7 +111,7 @@ describe('ListadoCiudades — carga y estados', () => {
   it('muestra un aviso cuando la página no trae registros pero hay total', async () => {
     obtenerCiudades.mockResolvedValue(pagina([], 0, 15, 2));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
 
     expect(
       await screen.findByText('No hay ciudades en esta página.'),
@@ -127,7 +128,7 @@ describe('ListadoCiudades — búsqueda y paginación', () => {
       .mockResolvedValueOnce(pagina([bogota], 0, 20, 2))
       .mockResolvedValueOnce(pagina([medellin], 1, 20, 2));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.change(buscador(), { target: { value: 'bog' } });
@@ -156,7 +157,7 @@ describe('ListadoCiudades — búsqueda y paginación', () => {
       .mockResolvedValueOnce(pagina([bogota], 2, 30, 3))
       .mockResolvedValueOnce(pagina([bogota], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -194,7 +195,7 @@ describe('ListadoCiudades — búsqueda y paginación', () => {
           }),
       );
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await waitFor(() => expect(resolverVieja).toBeTypeOf('function'));
 
     fireEvent.change(buscador(), { target: { value: 'med' } });
@@ -220,7 +221,7 @@ describe('ListadoCiudades — búsqueda y paginación', () => {
       .mockResolvedValueOnce(pagina([bogota], 0, 20, 2))
       .mockResolvedValueOnce(pagina([medellin], 1, 20, 2));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     expect(screen.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
@@ -250,7 +251,7 @@ describe('ListadoCiudades — búsqueda y paginación', () => {
         }),
     );
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
 
     expect(screen.getByText('Cargando ciudades...')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
@@ -269,7 +270,7 @@ describe('ListadoCiudades — borrado', () => {
       .mockResolvedValueOnce(pagina([bogota, mexico], 0, 2, 1))
       .mockResolvedValueOnce(pagina([mexico], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getAllByTitle('Eliminar')[0]);
@@ -292,7 +293,7 @@ describe('ListadoCiudades — borrado', () => {
     Swal.fire.mockResolvedValue({ isConfirmed: false });
     obtenerCiudades.mockResolvedValue(pagina([bogota], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -307,7 +308,7 @@ describe('ListadoCiudades — borrado', () => {
     );
     obtenerCiudades.mockResolvedValue(pagina([bogota], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -328,7 +329,7 @@ describe('ListadoCiudades — borrado', () => {
     );
     obtenerCiudades.mockResolvedValue(pagina([bogota], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -350,7 +351,7 @@ describe('ListadoCiudades — borrado', () => {
       .mockResolvedValueOnce(pagina([bogota], 0, 1, 1));
     eliminarCiudad.mockResolvedValue(true);
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: '2' }));
@@ -373,7 +374,7 @@ describe('ListadoCiudades — modal', () => {
   it('abre el modal de alta', async () => {
     obtenerCiudades.mockResolvedValue(pagina([bogota], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nueva Ciudad' }));
@@ -386,7 +387,7 @@ describe('ListadoCiudades — modal', () => {
   it('abre el modal de edición con el ID de solo lectura', async () => {
     obtenerCiudades.mockResolvedValue(pagina([bogota], 0, 1, 1));
 
-    render(<ListadoCiudades />);
+    renderConSesion(<ListadoCiudades />);
     await screen.findByText('Bogotá');
 
     fireEvent.click(screen.getByTitle('Editar'));
