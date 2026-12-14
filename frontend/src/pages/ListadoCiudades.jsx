@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Search, Plus, Pencil, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
 import { eliminarCiudad, obtenerCiudades } from "../api/ciudadApi";
+import { useAuth } from "../auth/useAuth";
 import "./ListadoAtletas.css";
 import ModalCiudad from "../components/ModalCiudad";
 import Paginacion from "../components/Paginacion";
@@ -9,6 +10,7 @@ import Paginacion from "../components/Paginacion";
 const TAMANO_PAGINA = 10;
 
 export default function ListadoCiudades() {
+  const { puedeGestionar } = useAuth();
   const [ciudades, setCiudades] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [busquedaDebounced, setBusquedaDebounced] = useState("");
@@ -116,9 +118,11 @@ export default function ListadoCiudades() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Gestión de Ciudades</h1>
-        <button className="btn-nuevo" onClick={handleNuevo}>
-          <Plus size={20} /> Nueva Ciudad
-        </button>
+        {puedeGestionar && (
+          <button className="btn-nuevo" onClick={handleNuevo}>
+            <Plus size={20} /> Nueva Ciudad
+          </button>
+        )}
       </div>
 
       <div className="tabla-card">
@@ -141,7 +145,7 @@ export default function ListadoCiudades() {
               <th>ID</th>
               <th>Nombre</th>
               <th>País</th>
-              <th className="text-center">Acciones</th>
+              {puedeGestionar && <th className="text-center">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -175,24 +179,26 @@ export default function ListadoCiudades() {
                   <td className="font-bold">{ciudad.id}</td>
                   <td>{ciudad.nombre}</td>
                   <td>{ciudad.nombrePais}</td>
-                  <td>
-                    <div className="acciones">
-                      <button
-                        className="btn-accion btn-editar"
-                        title="Editar"
-                        onClick={() => handleEditar(ciudad)}
-                      >
-                        <Pencil size={18} />
-                      </button>
-                      <button
-                        className="btn-accion btn-eliminar"
-                        title="Eliminar"
-                        onClick={() => handleEliminar(ciudad)}
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
+                  {puedeGestionar && (
+                    <td>
+                      <div className="acciones">
+                        <button
+                          className="btn-accion btn-editar"
+                          title="Editar"
+                          onClick={() => handleEditar(ciudad)}
+                        >
+                          <Pencil size={18} />
+                        </button>
+                        <button
+                          className="btn-accion btn-eliminar"
+                          title="Eliminar"
+                          onClick={() => handleEliminar(ciudad)}
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

@@ -1,9 +1,15 @@
-const API_URL = '/api/atletas';
+﻿import { API_BASE } from "../config";
+import { fetchAutenticado } from "./http";
 
-// Función auxiliar para extraer el mensaje de error del backend
+const API_URL = `${API_BASE}/atletas`;
+
+const solicitar = (url, opciones = {}) =>
+  fetchAutenticado(url, opciones, { lanzarError: false });
+
+// FunciÃ³n auxiliar para extraer el mensaje de error del backend
 const manejarRespuesta = async (res) => {
   if (!res.ok) {
-    let mensajeError = 'Ocurrió un error en el servidor.';
+    let mensajeError = 'OcurriÃ³ un error en el servidor.';
     try {
       // Intentamos leer el JSON del backend
       const errorData = await res.json();
@@ -32,21 +38,21 @@ export const obtenerAtletas = async ({ page = 0, size = 10, busqueda = '', signa
     params.set('busqueda', termino);
   }
 
-  const res = await fetch(`${API_URL}?${params.toString()}`, { signal });
+  const res = await solicitar(`${API_URL}?${params.toString()}`, { signal });
   await manejarRespuesta(res);
   return res.json();
 };
 
 export const eliminarAtleta = async (id) => {
-  const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+  const res = await solicitar(`${API_URL}/${id}`, { method: 'DELETE' });
   await manejarRespuesta(res);
-  return true; // Si no lanzó error, se eliminó bien
+  return true; // Si no lanzÃ³ error, se eliminÃ³ bien
 };
 
 export const consultarExistenciaAtleta = async (id) => {
-  const res = await fetch(`${API_URL}/${id}`);
+  const res = await solicitar(`${API_URL}/${id}`);
 
-  // 404 significa que el ID está disponible para el alta.
+  // 404 significa que el ID estÃ¡ disponible para el alta.
   if (res.status === 404) return false;
 
   // Cualquier otro error se propaga con el mensaje del servidor.
@@ -58,7 +64,7 @@ export const guardarAtleta = async (atleta, esEdicion) => {
   const url = esEdicion ? `${API_URL}/${atleta.numId}` : API_URL;
   const method = esEdicion ? 'PUT' : 'POST';
 
-  const res = await fetch(url, {
+  const res = await solicitar(url, {
     method: method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(atleta),
@@ -67,3 +73,4 @@ export const guardarAtleta = async (atleta, esEdicion) => {
   await manejarRespuesta(res);
   return res.json();
 };
+

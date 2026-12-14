@@ -1,12 +1,17 @@
-const API_URL = '/api/competencias';
+import { API_BASE } from '../config';
+import { fetchAutenticado } from './http';
+
+const API_URL = `${API_BASE}/competencias`;
 
 export const MENSAJE_RED = 'No se pudo conectar con el servidor.';
 
 const solicitar = async (url, opciones) => {
   try {
-    return opciones === undefined ? await fetch(url) : await fetch(url, opciones);
+    return await fetchAutenticado(url, opciones ?? {}, { lanzarError: false });
   } catch (error) {
-    if (error?.name === 'AbortError') throw error;
+    if (error?.name === 'AbortError' || error?.status === 401 || error?.status === 403) {
+      throw error;
+    }
     throw new Error(MENSAJE_RED, { cause: error });
   }
 };

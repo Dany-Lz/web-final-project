@@ -7,6 +7,7 @@ import {
   obtenerInscripciones,
 } from '../api/inscripcionApi';
 import { obtenerTodasLasCompetencias } from '../api/competenciaApi';
+import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import './ListadoInscripciones.css';
 import ModalInscripcion from '../components/ModalInscripcion';
@@ -30,6 +31,7 @@ const claseEstado = (estado) => {
 };
 
 export default function ListadoInscripciones() {
+  const { puedeGestionar } = useAuth();
   const [inscripciones, setInscripciones] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [busquedaDebounced, setBusquedaDebounced] = useState('');
@@ -269,9 +271,11 @@ export default function ListadoInscripciones() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Gestión de Inscripciones</h1>
-        <button className="btn-nuevo" onClick={handleNuevo}>
-          <Plus size={20} /> Nueva Inscripción
-        </button>
+        {puedeGestionar && (
+          <button className="btn-nuevo" onClick={handleNuevo}>
+            <Plus size={20} /> Nueva Inscripción
+          </button>
+        )}
       </div>
 
       <div className="tabla-card">
@@ -338,7 +342,7 @@ export default function ListadoInscripciones() {
               <th>Medallas</th>
               <th>Completada</th>
               <th>Entrenador</th>
-              <th className="text-center">Acciones</th>
+              {puedeGestionar && <th className="text-center">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -405,6 +409,7 @@ export default function ListadoInscripciones() {
                     </span>
                   </td>
                   <td>{inscripcion.nombreEntrenador || 'Sin entrenador'}</td>
+                  {puedeGestionar && (
                   <td>
                     <div className="acciones">
                       <button
@@ -431,6 +436,7 @@ export default function ListadoInscripciones() {
                       </button>
                     </div>
                   </td>
+                  )}
                 </tr>
               ))
             )}

@@ -3,6 +3,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Swal from 'sweetalert2';
 import { eliminarPais, obtenerPaises } from '../api/paisApi';
+import { AuthProvider } from '../auth/AuthContext';
+import { CLAVE_SESION } from '../auth/sesion';
+import { renderConSesion } from '../test/renderConSesion';
 import Sidebar from '../components/Sidebar';
 import ListadoPaises from './ListadoPaises';
 
@@ -27,6 +30,15 @@ const titulo = () => screen.getByRole('heading', { name: 'Gestión de Países' }
 
 beforeEach(() => {
   vi.resetAllMocks();
+  localStorage.setItem(
+    CLAVE_SESION,
+    JSON.stringify({
+      token: 'token-de-prueba',
+      usuario: 'admin',
+      correo: 'admin@example.com',
+      rol: 'ADMINISTRADOR',
+    }),
+  );
   obtenerPaises.mockResolvedValue(paises);
   eliminarPais.mockResolvedValue(true);
   Swal.fire.mockResolvedValue({ isConfirmed: true });
@@ -34,7 +46,7 @@ beforeEach(() => {
 
 describe('ListadoPaises — carga y estados', () => {
   it('carga los países y muestra la tabla con ID y nombre', async () => {
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
 
     await screen.findByText('Cuba');
 
@@ -49,7 +61,7 @@ describe('ListadoPaises — carga y estados', () => {
   it('muestra el estado vacío cuando no hay países registrados', async () => {
     obtenerPaises.mockResolvedValue([]);
 
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
 
     expect(await screen.findByText('No hay países registrados.')).toBeInTheDocument();
   });
@@ -57,7 +69,7 @@ describe('ListadoPaises — carga y estados', () => {
   it('muestra un error distinto del estado vacío', async () => {
     obtenerPaises.mockRejectedValue(new Error('fallo de red'));
 
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
 
     expect(
       await screen.findByText(
@@ -68,7 +80,7 @@ describe('ListadoPaises — carga y estados', () => {
   });
 
   it('filtra localmente por ID y nombre tras el debounce, sin distinguir mayúsculas ni acentos', async () => {
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
     await screen.findByText('Cuba');
 
     const buscador = screen.getByPlaceholderText('Buscar por ID o nombre...');
@@ -111,7 +123,7 @@ describe('ListadoPaises — borrado', () => {
       .mockResolvedValueOnce(paises)
       .mockResolvedValueOnce([paises[1], paises[2]]);
 
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
     await screen.findByText('Cuba');
 
     fireEvent.click(screen.getAllByTitle('Eliminar')[0]);
@@ -131,7 +143,7 @@ describe('ListadoPaises — borrado', () => {
   it('no elimina si el usuario cancela la confirmación', async () => {
     Swal.fire.mockResolvedValue({ isConfirmed: false });
 
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
     await screen.findByText('Cuba');
 
     fireEvent.click(screen.getAllByTitle('Eliminar')[0]);
@@ -145,7 +157,7 @@ describe('ListadoPaises — borrado', () => {
       new Error('No se puede eliminar el país porque tiene atletas asociados.'),
     );
 
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
     await screen.findByText('Cuba');
 
     fireEvent.click(screen.getAllByTitle('Eliminar')[0]);
@@ -162,7 +174,7 @@ describe('ListadoPaises — borrado', () => {
 
 describe('ListadoPaises — modal', () => {
   it('abre el modal de alta desde "Nuevo País"', async () => {
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
     await screen.findByText('Cuba');
 
     fireEvent.click(screen.getByRole('button', { name: 'Nuevo País' }));
@@ -171,7 +183,7 @@ describe('ListadoPaises — modal', () => {
   });
 
   it('abre el modal de edición con el ID de solo lectura', async () => {
-    render(<ListadoPaises />);
+    renderConSesion(<ListadoPaises />);
     await screen.findByText('Cuba');
 
     fireEvent.click(screen.getAllByTitle('Editar')[0]);
@@ -186,12 +198,42 @@ describe('ListadoPaises — modal', () => {
 describe('Navegación', () => {
   it('el menú muestra el enlace a Países', () => {
     render(
-      <MemoryRouter>
-        <Sidebar />
-      </MemoryRouter>,
+      <AuthProvider>
+        <MemoryRouter>
+          <Sidebar />
+        </MemoryRouter>
+      </AuthProvider>,
     );
 
     const enlace = screen.getByRole('link', { name: 'Países' });
     expect(enlace).toHaveAttribute('href', '/paises');
+  });
+});
+
+describe('ListadoPaises — visibilidad por rol', () => {
+  it('oculta las acciones de gestión al CONSULTOR', async () => {
+    renderConSesion(<ListadoPaises />, { rol: 'CONSULTOR' });
+
+    await screen.findByText('Cuba');
+
+    expect(
+      screen.queryByRole('button', { name: 'Nuevo País' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('columnheader', { name: 'Acciones' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Editar')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Eliminar')).not.toBeInTheDocument();
+  });
+
+  it('muestra las acciones de gestión al ORGANIZADOR', async () => {
+    renderConSesion(<ListadoPaises />, { rol: 'ORGANIZADOR' });
+
+    await screen.findByText('Cuba');
+
+    expect(
+      screen.getByRole('button', { name: 'Nuevo País' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByTitle('Editar').length).toBeGreaterThan(0);
   });
 });
