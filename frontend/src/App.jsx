@@ -1,9 +1,14 @@
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { useAuth } from './auth/useAuth';
 import useInactividad from './auth/useInactividad';
+import useEsMovil from './hooks/useEsMovil.js';
 import Sidebar from './components/Sidebar';
+import BarraMovil from './components/BarraMovil';
 import RutaProtegida from './components/RutaProtegida';
+import AvisoCorreo from './components/AvisoCorreo';
+import { useI18n } from './i18n/useI18n.js';
 import Login from './pages/Login';
 import AccesoDenegado from './pages/AccesoDenegado';
 import CambiarClave from './pages/CambiarClave';
@@ -21,8 +26,17 @@ import Reportes from './pages/Reportes';
 
 function Contenido() {
   const { estaAutenticado, logout } = useAuth();
+  const { t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
+  const esMovil = useEsMovil();
+  const [menuMovilAbierto, setMenuMovilAbierto] = useState(false);
+  const [rutaAnterior, setRutaAnterior] = useState(location.pathname);
+
+  if (rutaAnterior !== location.pathname) {
+    setRutaAnterior(location.pathname);
+    setMenuMovilAbierto(false);
+  }
 
   useInactividad({
     activo: estaAutenticado,
@@ -33,13 +47,36 @@ function Contenido() {
   });
 
   const mostrarSidebar = estaAutenticado && location.pathname !== '/login';
+  const conBarraMovil = mostrarSidebar && esMovil;
 
   return (
-    <div className="app-container">
-      {mostrarSidebar && <Sidebar />}
+    <div className={`app-container ${conBarraMovil ? 'app-container--movil' : ''}`}>
+      <AvisoCorreo />
+      {conBarraMovil && (
+        <BarraMovil
+          menuAbierto={menuMovilAbierto}
+          onAbrir={() => setMenuMovilAbierto(true)}
+        />
+      )}
+      {conBarraMovil && menuMovilAbierto && (
+        <button
+          type="button"
+          className="menu-overlay"
+          aria-label={t('Cerrar menú')}
+          onClick={() => setMenuMovilAbierto(false)}
+        />
+      )}
+      {mostrarSidebar && (
+        <Sidebar
+          esMovil={esMovil}
+          abiertoMovil={menuMovilAbierto}
+          onCerrarMovil={() => setMenuMovilAbierto(false)}
+        />
+      )}
 
-      <main className="main-content">
-        <Routes>
+      <main className={`main-content ${conBarraMovil ? 'main-content--movil' : ''}`}>
+        <div key={location.pathname} className="pagina-animada">
+          <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/acceso-denegado" element={<AccesoDenegado />} />
           <Route path="/" element={<Navigate to="/atletas" replace />} />
@@ -51,6 +88,7 @@ function Contenido() {
           <Route path="/competencias" element={<RutaProtegida><ListadoCompetencias /></RutaProtegida>} />
           <Route path="/inscripciones" element={<RutaProtegida><ListadoInscripciones /></RutaProtegida>} />
           <Route path="/marcas" element={<RutaProtegida><ListadoMarcas /></RutaProtegida>} />
+          <Route path="/reportes" element={<RutaProtegida><Reportes /></RutaProtegida>} />
           <Route path="/cambiar-clave" element={<RutaProtegida><CambiarClave /></RutaProtegida>} />
           <Route
             path="/usuarios"
@@ -63,6 +101,7 @@ function Contenido() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </div>
       </main>
     </div>
   );
@@ -70,30 +109,11 @@ function Contenido() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="app-container">
-        {/* Barra Lateral */}
-        <Sidebar />
-
-        {/* Contenido Principal */}
-        <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Navigate to="/atletas" replace />} />
-            <Route path="/atletas" element={<ListadoAtletas />} />
-            <Route path="/paises" element={<ListadoPaises />} />
-            <Route path="/ciudades" element={<ListadoCiudades />} />
-            <Route path="/sedes" element={<ListadoSedes />} />
-            <Route path="/entrenadores" element={<ListadoEntrenadores />} />
-            <Route path="/competencias" element={<ListadoCompetencias />} />
-            <Route path="/inscripciones" element={<ListadoInscripciones />} />
-            <Route path="/marcas" element={<ListadoMarcas />} />
-            <Route path="/reportes" element={<Reportes />} />
-          
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Contenido />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

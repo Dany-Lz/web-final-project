@@ -2,6 +2,8 @@ import { useState } from 'react';
 import Swal from 'sweetalert2';
 import './ModalAtleta.css';
 import { crearUsuario } from '../api/usuarioApi';
+import CampoClave from './CampoClave';
+import { useI18n } from '../i18n/useI18n.js';
 
 const ROLES = ['CONSULTOR', 'ORGANIZADOR', 'ADMINISTRADOR'];
 const PATRON_USUARIO = /^[\p{L}0-9._-]{3,50}$/u;
@@ -44,6 +46,7 @@ const validar = ({ usuario, correo, clave, rol }) => {
 };
 
 export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
+  const { t } = useI18n();
   const [formData, setFormData] = useState(estadoInicial);
   const [touched, setTouched] = useState({});
   const [guardando, setGuardando] = useState(false);
@@ -69,8 +72,8 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
     if (!isFormValid) {
       setTouched({ usuario: true, correo: true, clave: true, rol: true });
       return Swal.fire(
-        'Atención',
-        'Por favor, corrija los errores en rojo antes de guardar.',
+        t('Atención'),
+        t('Por favor, corrija los errores en rojo antes de guardar.'),
         'warning',
       );
     }
@@ -83,13 +86,17 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
         clave: formData.clave,
         rol: formData.rol,
       });
-      await Swal.fire('¡Éxito!', 'Cuenta creada correctamente.', 'success');
+      await Swal.fire(
+        t('¡Éxito!'),
+        t('Cuenta creada correctamente.'),
+        'success',
+      );
       setFormData(estadoInicial);
       setTouched({});
       onGuardado?.();
       onClose?.();
     } catch (error) {
-      Swal.fire('Error del Servidor', error.message, 'error');
+      Swal.fire(t('Error del Servidor'), t(error.message), 'error');
     } finally {
       setGuardando(false);
     }
@@ -97,7 +104,7 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
 
   const renderError = (campo) => {
     if (touched[campo] && errores[campo]) {
-      return <span className="input-error-text">{errores[campo]}</span>;
+      return <span className="input-error-text">{t(errores[campo])}</span>;
     }
     return null;
   };
@@ -109,7 +116,7 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>Nuevo Usuario</h2>
+          <h2>{t('Nuevo Usuario')}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -117,7 +124,7 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
 
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <div className="form-group">
-            <label>Usuario *</label>
+            <label>{t('Usuario *')}</label>
             <input
               type="text"
               name="usuario"
@@ -131,7 +138,7 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
           </div>
 
           <div className="form-group">
-            <label>Correo electrónico *</label>
+            <label>{t('Correo electrónico *')}</label>
             <input
               type="email"
               name="correo"
@@ -145,21 +152,22 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
           </div>
 
           <div className="form-group">
-            <label>Contraseña *</label>
-            <input
-              type="password"
+            <CampoClave
+              id="usuario-clave"
               name="clave"
+              label={t('Contraseña *')}
               value={formData.clave}
               onChange={handleChange}
               onBlur={handleBlur}
+              autoComplete="new-password"
               maxLength={72}
-              className={inputClass('clave')}
+              inputClassName={inputClass('clave')}
             />
             {renderError('clave')}
           </div>
 
           <div className="form-group">
-            <label>Rol *</label>
+            <label>{t('Rol *')}</label>
             <select
               name="rol"
               value={formData.rol}
@@ -169,7 +177,7 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
             >
               {ROLES.map((rol) => (
                 <option key={rol} value={rol}>
-                  {rol}
+                  {t(rol)}
                 </option>
               ))}
             </select>
@@ -178,7 +186,7 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
@@ -189,7 +197,7 @@ export default function ModalUsuario({ isOpen, onClose, onGuardado }) {
                 cursor: guardando ? 'not-allowed' : 'pointer',
               }}
             >
-              Guardar
+              {t('Guardar')}
             </button>
           </div>
         </form>

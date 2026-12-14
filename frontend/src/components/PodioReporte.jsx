@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Trophy } from 'lucide-react';
 import { obtenerPodio } from '../api/reporteApi';
 import {
   formatearPuesto,
@@ -7,6 +8,8 @@ import {
 } from '../utils/formatoReportes';
 import { generarPdfPodio } from '../utils/pdfReportes';
 import BotonDescargaPdf from './BotonDescargaPdf';
+import EstadoVacio from './EstadoVacio';
+import { useI18n } from '../i18n/useI18n.js';
 
 const MENSAJE_ERROR =
   'No se pudo cargar el podio. Verifique que el servidor esté encendido.';
@@ -28,6 +31,7 @@ export default function PodioReporte({
   errorCompetencias = '',
   onReintentarCompetencias,
 }) {
+  const { t } = useI18n();
   const [idComp, setIdComp] = useState('');
   const [grupos, setGrupos] = useState([]);
   const [cargando, setCargando] = useState(false);
@@ -85,14 +89,14 @@ export default function PodioReporte({
     <div>
       <div className="reportes-toolbar">
         <div className="reportes-filtro">
-          <label htmlFor="podio-competencia">Competencia</label>
+          <label htmlFor="podio-competencia">{t('Competencia')}</label>
           <select
             id="podio-competencia"
             value={idComp}
             onChange={cambiarCompetencia}
             disabled={cargandoCompetencias || Boolean(errorCompetencias)}
           >
-            <option value="">Seleccione una competencia</option>
+            <option value="">{t('Seleccione una competencia')}</option>
             {competencias.map((item) => (
               <option key={item.idComp} value={item.idComp}>
                 {item.nombreComp}
@@ -108,37 +112,39 @@ export default function PodioReporte({
       </div>
 
       {cargandoCompetencias ? (
-        <span className="reportes-estado">Cargando competencias...</span>
+        <span className="reportes-estado">
+          {t('Cargando competencias...')}
+        </span>
       ) : errorCompetencias ? (
         <div className="reportes-error" role="alert">
-          <span>{errorCompetencias}</span>
+          <span>{t(errorCompetencias)}</span>
           <button
             type="button"
             className="reportes-reintentar"
             onClick={onReintentarCompetencias}
           >
-            Reintentar
+            {t('Reintentar')}
           </button>
         </div>
       ) : sinCompetencias ? (
-        <span className="reportes-estado">{MENSAJE_SIN_COMPETENCIAS}</span>
+        <EstadoVacio icono={Trophy} mensaje={MENSAJE_SIN_COMPETENCIAS} />
       ) : !idComp ? (
-        <span className="reportes-estado">{MENSAJE_SIN_SELECCION}</span>
+        <EstadoVacio icono={Trophy} mensaje={MENSAJE_SIN_SELECCION} />
       ) : cargando ? (
-        <span className="reportes-estado">Cargando reporte...</span>
+        <span className="reportes-estado">{t('Cargando reporte...')}</span>
       ) : error ? (
         <div className="reportes-error" role="alert">
-          <span>{error}</span>
+          <span>{t(error)}</span>
           <button
             type="button"
             className="reportes-reintentar"
             onClick={() => setIntento((prev) => prev + 1)}
           >
-            Reintentar
+            {t('Reintentar')}
           </button>
         </div>
       ) : grupos.length === 0 ? (
-        <span className="reportes-estado">{MENSAJE_VACIO}</span>
+        <EstadoVacio icono={Trophy} mensaje={MENSAJE_VACIO} />
       ) : (
         <div className="reportes-grupos">
           {grupos.map((grupo) => (
@@ -152,11 +158,11 @@ export default function PodioReporte({
                 <table className="reportes-tabla">
                   <thead>
                     <tr>
-                      <th>Puesto</th>
-                      <th>Atleta</th>
-                      <th>País</th>
-                      <th>Marca</th>
-                      <th>Unidad</th>
+                      <th>{t('Puesto')}</th>
+                      <th>{t('Atleta')}</th>
+                      <th>{t('País')}</th>
+                      <th>{t('Marca')}</th>
+                      <th>{t('Unidad')}</th>
                     </tr>
                   </thead>
                   <tbody>

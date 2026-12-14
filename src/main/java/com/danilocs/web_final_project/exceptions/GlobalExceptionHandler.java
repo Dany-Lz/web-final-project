@@ -278,4 +278,10 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
+    private ResponseEntity<Map<String, String>> conflict(String mensaje) {
+        Map<String, String> response = new HashMap<>();
+        response.put("mensaje", mensaje);
+        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
+    }
+
 }

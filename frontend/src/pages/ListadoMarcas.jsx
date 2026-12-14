@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Search, Trash2, Activity } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from '../utils/tema';
+import EstadoVacio from '../components/EstadoVacio';
 import { eliminarMarca, obtenerMarcas } from '../api/marcaApi';
 import { obtenerTiposPrueba } from '../api/tipoPruebaApi';
 import { useAuth } from '../auth/useAuth';
@@ -9,6 +11,7 @@ import './ListadoAtletas.css';
 import './ListadoMarcas.css';
 import ModalMarca from '../components/ModalMarca';
 import Paginacion from '../components/Paginacion';
+import { useI18n } from '../i18n/useI18n.js';
 
 const TAMANO_PAGINA = 10;
 const MENSAJE_GENERICO = 'No se pudo completar la operación. Intente nuevamente.';
@@ -42,6 +45,7 @@ const claseEstado = (estado) => {
 };
 
 export default function ListadoMarcas() {
+  const { t } = useI18n();
   const { puedeGestionar } = useAuth();
   const [marcas, setMarcas] = useState([]);
   const [busqueda, setBusqueda] = useState('');
@@ -181,22 +185,30 @@ export default function ListadoMarcas() {
 
   const eliminar = async (marca) => {
     const detalle = [
-      `Atleta: ${nombreCompleto(marca)} (${marca.ciAtleta ?? marca.idAtleta})`,
-      `Competencia: ${marca.nombreComp}`,
-      `Tipo de prueba: ${marca.nombreTipoPrueba} (${marca.unidadMedida})`,
-      `Valor: ${formatValor(marca.valorMarca, marca.unidadMedida)}`,
-      `Puesto: ${marca.puesto ?? '—'}`,
+      t('Atleta: {nombre} ({ci})', {
+        nombre: nombreCompleto(marca),
+        ci: marca.ciAtleta ?? marca.idAtleta,
+      }),
+      t('Competencia: {competencia}', { competencia: marca.nombreComp }),
+      t('Tipo de prueba: {nombre} ({unidad})', {
+        nombre: marca.nombreTipoPrueba,
+        unidad: marca.unidadMedida,
+      }),
+      t('Valor: {valor}', {
+        valor: formatValor(marca.valorMarca, marca.unidadMedida),
+      }),
+      t('Puesto: {puesto}', { puesto: marca.puesto ?? '—' }),
     ].join('\n');
 
     const confirmacion = await Swal.fire({
-      title: '¿Eliminar marca?',
-      text: `${detalle}\n\nEsta acción no se puede deshacer.`,
+      title: t('¿Eliminar marca?'),
+      text: `${detalle}\n\n${t('Esta acción no se puede deshacer.')}`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#64748b',
+      confirmButtonText: t('Sí, eliminar'),
+      cancelButtonText: t('Cancelar'),
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
     });
 
     if (!confirmacion.isConfirmed) return;
@@ -204,25 +216,25 @@ export default function ListadoMarcas() {
     try {
       await eliminarMarca(marca.idMarca);
       await Swal.fire(
-        '¡Eliminada!',
-        'La marca fue eliminada correctamente.',
+        t('¡Eliminada!'),
+        t('La marca fue eliminada correctamente.'),
         'success',
       );
       solicitarRecarga();
     } catch (err) {
       if (err.status === 404) {
         await Swal.fire(
-          'Información',
-          err.message || 'La marca ya no existe.',
+          t('Información'),
+          t(err.message || 'La marca ya no existe.'),
           'info',
         );
         solicitarRecarga();
       } else if (!err.status || err.status >= 500) {
-        await Swal.fire('Error', MENSAJE_GENERICO, 'error');
+        await Swal.fire(t('Error'), t(MENSAJE_GENERICO), 'error');
       } else {
         await Swal.fire(
-          'Error',
-          err.message || 'No se pudo eliminar la marca.',
+          t('Error'),
+          t(err.message || 'No se pudo eliminar la marca.'),
           'error',
         );
       }
@@ -232,10 +244,10 @@ export default function ListadoMarcas() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Gestión de Marcas</h1>
+        <h1 className="page-title">{t('Gestión de Marcas')}</h1>
         {puedeGestionar && (
           <Link className="btn-nuevo" to="/inscripciones">
-            <Plus size={20} /> Añadir marca desde Inscripciones
+            <Plus size={20} /> {t('Añadir marca desde Inscripciones')}
           </Link>
         )}
       </div>
@@ -246,7 +258,7 @@ export default function ListadoMarcas() {
             <Search className="buscador-icono" size={20} />
             <input
               type="text"
-              placeholder="Buscar por atleta, CI o competencia..."
+              placeholder={t('Buscar por atleta, CI o competencia...')}
               className="buscador-input"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
@@ -255,11 +267,11 @@ export default function ListadoMarcas() {
 
           <select
             className="filtro-tipo"
-            aria-label="Filtrar por tipo de prueba"
+            aria-label={t('Filtrar por tipo de prueba')}
             value={idTipoPrueba}
             onChange={cambiarFiltro}
           >
-            <option value="">Todos</option>
+            <option value="">{t('Todos')}</option>
             {tipos.map((tipo) => (
               <option key={tipo.idTipoPrueba} value={tipo.idTipoPrueba}>
                 {tipo.nombre}
@@ -268,23 +280,26 @@ export default function ListadoMarcas() {
           </select>
         </div>
 
-        <table className="tabla-datos">
-          <thead>
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
+            <thead>
             <tr>
-              <th>Atleta</th>
-              <th>Competencia</th>
-              <th>Tipo de prueba</th>
-              <th>Valor</th>
-              <th>Puesto</th>
-              <th>Fecha de registro</th>
-              {puedeGestionar && <th className="text-center">Acciones</th>}
+              <th>{t('Atleta')}</th>
+              <th>{t('Competencia')}</th>
+              <th>{t('Tipo de prueba')}</th>
+              <th>{t('Valor')}</th>
+              <th>{t('Puesto')}</th>
+              <th>{t('Fecha de registro')}</th>
+              {puedeGestionar && (
+                <th className="text-center">{t('Acciones')}</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {cargando ? (
               <tr>
                 <td colSpan="7" className="text-center" style={{ padding: '2rem' }}>
-                  Cargando marcas...
+                  {t('Cargando marcas...')}
                 </td>
               </tr>
             ) : error ? (
@@ -294,17 +309,19 @@ export default function ListadoMarcas() {
                   className="text-center tabla-error"
                   style={{ padding: '2rem' }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : marcas.length === 0 ? (
-              <tr>
-                <td colSpan="7" className="text-center" style={{ padding: '2rem' }}>
-                  {totalElements === 0
+              <EstadoVacio
+                colSpan={7}
+                icono={Activity}
+                mensaje={
+                  totalElements === 0
                     ? 'No se encontraron marcas'
-                    : 'No hay marcas en esta página.'}
-                </td>
-              </tr>
+                    : 'No hay marcas en esta página.'
+                }
+              />
             ) : (
               marcas.map((marca) => (
                 <tr key={marca.idMarca}>
@@ -321,7 +338,7 @@ export default function ListadoMarcas() {
                     <span
                       className={`badge${claseEstado(marca.estadoComp)}`}
                     >
-                      {marca.estadoComp}
+                      {t(marca.estadoComp)}
                     </span>
                   </td>
                   <td>
@@ -342,14 +359,14 @@ export default function ListadoMarcas() {
                     <div className="acciones">
                       <button
                         className="btn-accion btn-editar"
-                        title="Editar"
+                        title={t('Editar')}
                         onClick={() => handleEditar(marca)}
                       >
                         <Pencil size={18} />
                       </button>
                       <button
                         className="btn-accion btn-eliminar"
-                        title="Eliminar"
+                        title={t('Eliminar')}
                         onClick={() => eliminar(marca)}
                       >
                         <Trash2 size={18} />
@@ -361,7 +378,8 @@ export default function ListadoMarcas() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
 
         <Paginacion
           page={page}

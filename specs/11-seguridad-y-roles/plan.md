@@ -185,7 +185,7 @@ Orden de coincidencia en `SecurityConfig`:
 - **Configuración de API:** `src/config.js` expone `API_BASE` desde `VITE_API_URL` con fallback `/api`; los clientes existentes y nuevos lo importan. `frontend/.env` es local e ignorado; `frontend/.env.example` documenta el valor por defecto.
 - **RutaProtegida:** sin token redirige a `/login`; con `roles` permitidos, si el rol no está autorizado muestra `/acceso-denegado`.
 - **Inactividad:** `useInactividad` escucha `mousemove`, `keydown`, `click`, `scroll` y `touchstart`; reinicia un temporizador de 30 minutos; al vencer llama a `logout` y redirige a `/login`. Se desactiva al cerrar sesión.
-- **Login:** usuario y contraseña; muestra el mensaje genérico del backend; al entrar redirige a la vista inicial.
+- **Login:** usuario y contraseña; muestra el mensaje genérico del backend; al entrar redirige siempre a `/atletas`, sin reutilizar el último módulo visitado.
 - **Sidebar:** muestra usuario y rol; botón de cerrar sesión; enlace “Usuarios” solo para `ADMINISTRADOR`; acceso a “Cambiar contraseña”.
 - **Listados existentes:** `CONSULTOR` no ve botones de alta, edición ni borrado; `ORGANIZADOR` y `ADMINISTRADOR` sí. El backend revalida aunque la UI oculte.
 - **Usuarios:** tabla con usuario, correo, rol y estado; formulario de alta con rol; acciones de cambiar rol, activar/desactivar y resetear clave; protección visual para no ofrecer acciones inválidas (propia cuenta/último admin).

@@ -5,7 +5,9 @@ import com.danilocs.web_final_project.dto.ResetClaveRequestDTO;
 import com.danilocs.web_final_project.dto.RolRequestDTO;
 import com.danilocs.web_final_project.dto.UsuarioRequestDTO;
 import com.danilocs.web_final_project.dto.UsuarioResponseDTO;
+import com.danilocs.web_final_project.service.CorreoService;
 import com.danilocs.web_final_project.service.UsuarioService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,9 +27,11 @@ import java.util.List;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final CorreoService correoService;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    public UsuarioController(UsuarioService usuarioService, CorreoService correoService) {
         this.usuarioService = usuarioService;
+        this.correoService = correoService;
     }
 
     @GetMapping
@@ -36,8 +40,11 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponseDTO> crear(@Valid @RequestBody UsuarioRequestDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.crear(dto));
+    public ResponseEntity<UsuarioResponseDTO> crear(@Valid @RequestBody UsuarioRequestDTO dto,
+                                                    HttpServletResponse response) {
+        UsuarioResponseDTO cuenta = usuarioService.crear(dto);
+        CorreoAvisoHttp.aplicar(response, correoService.avisarAlta(cuenta));
+        return ResponseEntity.status(HttpStatus.CREATED).body(cuenta);
     }
 
     @PutMapping("/{id}/rol")
@@ -56,8 +63,10 @@ public class UsuarioController {
 
     @PostMapping("/{id}/reset-clave")
     public ResponseEntity<Void> resetearClave(@PathVariable Long id,
-                                              @Valid @RequestBody ResetClaveRequestDTO dto) {
-        usuarioService.resetearClave(id, dto.claveNueva());
+                                              @Valid @RequestBody ResetClaveRequestDTO dto,
+                                              HttpServletResponse response) {
+        UsuarioResponseDTO cuenta = usuarioService.resetearClave(id, dto.claveNueva());
+        CorreoAvisoHttp.aplicar(response, correoService.avisarReseteo(cuenta));
         return ResponseEntity.noContent().build();
     }
 }

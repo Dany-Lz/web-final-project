@@ -1,4 +1,13 @@
+@font-face {
+  font-family: 'Racing Sans One';
+  src: url('./assets/fonts/RacingSansOne-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
+  --fuente-marca: 'Racing Sans One', 'Segoe UI', system-ui, sans-serif;
   --color-fondo: #f3f4f6;
   --color-sidebar: #0f172a;       /* Azul muy oscuro (casi negro) */
   --color-primario: #ea580c;      /* Naranja deportivo */
@@ -15,6 +24,40 @@
   padding: 0;
 }
 
+.logo-athelon {
+  color: var(--color-primario);
+  flex-shrink: 0;
+}
+
+.estado-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 2rem 1rem;
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
+.estado-vacio__icono {
+  color: #94a3b8;
+}
+
+.estado-vacio__mensaje {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.estado-vacio__detalle {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.estado-vacio-fila td {
+  border-bottom: none;
+}
+
 body {
   font-family: 'Segoe UI', system-ui, sans-serif;
   background-color: var(--color-fondo);
@@ -25,11 +68,113 @@ body {
 .app-container {
   display: flex;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
 .main-content {
   flex: 1;
-  overflow-y: auto;
+  min-width: 0;
+  overflow: auto;
   padding: 2rem;
+}
+
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: none;
+  background-color: rgba(15, 23, 42, 0.5);
+  cursor: pointer;
+}
+
+.pagina-animada {
+  animation: pagina-entrada 200ms ease-out;
+}
+
+@keyframes pagina-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.swal2-styled.swal2-confirm {
+  background-color: var(--color-primario) !important;
+}
+
+.swal2-styled.swal2-confirm:focus {
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.35) !important;
+}
+
+button,
+input,
+select,
+textarea,
+.sidebar__link,
+.sidebar__toggle,
+.btn-accion,
+.btn-pagina {
+  min-height: 44px;
+}
+
+.btn-accion,
+.modal-close,
+.sidebar__toggle {
+  min-width: 44px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(234, 88, 12, 0.55);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px), (max-width: 1024px) and (max-height: 520px) and (orientation: landscape) {
+  .main-content--movil {
+    padding: 1rem;
+    padding-top: calc(64px + 1rem + env(safe-area-inset-top));
+  }
+
+  .page-header,
+  .tabla-toolbar,
+  .paginacion,
+  .form-row {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .page-title {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .buscador-container {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .tabla-datos td,
+  .reportes-tabla td {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagina-animada {
+    animation: none;
+  }
 }

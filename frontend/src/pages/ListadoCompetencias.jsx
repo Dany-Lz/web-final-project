@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, Plus, Pencil, Play, Flag, Trash2 } from 'lucide-react';
+import { Search, Plus, Pencil, Play, Flag, Trash2, Trophy } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from '../utils/tema';
+import EstadoVacio from '../components/EstadoVacio';
 import {
   cambiarEstadoCompetencia,
   eliminarCompetencia,
@@ -12,6 +14,7 @@ import './ListadoAtletas.css';
 import './ListadoCompetencias.css';
 import ModalCompetencia from '../components/ModalCompetencia';
 import Paginacion from '../components/Paginacion';
+import { useI18n } from '../i18n/useI18n.js';
 
 const TAMANO_PAGINA = 10;
 
@@ -29,6 +32,7 @@ const claseEstado = (estado) => {
 };
 
 export default function ListadoCompetencias() {
+  const { t } = useI18n();
   const { puedeGestionar } = useAuth();
   const [competencias, setCompetencias] = useState([]);
   const [busqueda, setBusqueda] = useState('');
@@ -151,15 +155,21 @@ export default function ListadoCompetencias() {
   };
 
   const cambiarEstado = async (competencia, textoAccion, nuevoEstado) => {
+    const esInicio = textoAccion === 'Iniciar';
     const resultado = await Swal.fire({
-      title: `¿${textoAccion} competencia?`,
-      text: `${textoAccion === 'Iniciar' ? 'Iniciarás' : 'Finalizarás'} la competencia ${competencia.id} - ${competencia.nombre}.`,
+      title: t(esInicio ? '¿Iniciar competencia?' : '¿Finalizar competencia?'),
+      text: t(
+        esInicio
+          ? 'Iniciarás la competencia {id} - {nombre}.'
+          : 'Finalizarás la competencia {id} - {nombre}.',
+        { id: competencia.id, nombre: competencia.nombre },
+      ),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#2563eb',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: `Sí, ${textoAccion.toLowerCase()}`,
-      cancelButtonText: 'Cancelar',
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
+      confirmButtonText: t(esInicio ? 'Sí, iniciar' : 'Sí, finalizar'),
+      cancelButtonText: t('Cancelar'),
     });
 
     if (!resultado.isConfirmed) return;
@@ -167,15 +177,15 @@ export default function ListadoCompetencias() {
     try {
       await cambiarEstadoCompetencia(competencia.id, nuevoEstado);
       await Swal.fire(
-        '¡Actualizado!',
-        `La competencia pasó a "${nuevoEstado}".`,
+        t('¡Actualizado!'),
+        t('La competencia pasó a "{estado}".', { estado: t(nuevoEstado) }),
         'success',
       );
       solicitarRecarga();
     } catch (err) {
       await Swal.fire(
-        'Error',
-        err.message || 'No se pudo cambiar el estado de la competencia.',
+        t('Error'),
+        t(err.message || 'No se pudo cambiar el estado de la competencia.'),
         'error',
       );
     }
@@ -187,8 +197,8 @@ export default function ListadoCompetencias() {
       detalle = await obtenerCompetencia(competencia.id);
     } catch (err) {
       await Swal.fire(
-        'Error',
-        err.message || 'No se pudo cargar el detalle de la competencia.',
+        t('Error'),
+        t(err.message || 'No se pudo cargar el detalle de la competencia.'),
         'error',
       );
       return;
@@ -196,31 +206,31 @@ export default function ListadoCompetencias() {
 
     const inscripciones = detalle.inscripcionesAsociadas ?? 0;
     const detalleTexto = [
-      `Código: ${detalle.id}`,
-      `Nombre: ${detalle.nombre}`,
-      `Sede: ${detalle.nombreSede}`,
-      `Ciudad: ${detalle.nombreCiudad}`,
-      `Inscripciones asociadas: ${inscripciones}`,
+      t('Código: {id}', { id: detalle.id }),
+      t('Nombre: {nombre}', { nombre: detalle.nombre }),
+      t('Sede: {sede}', { sede: detalle.nombreSede }),
+      t('Ciudad: {ciudad}', { ciudad: detalle.nombreCiudad }),
+      t('Inscripciones asociadas: {cantidad}', { cantidad: inscripciones }),
     ].join('\n');
 
     if (inscripciones > 0) {
       await Swal.fire(
-        'No se puede eliminar',
-        `${detalleTexto}\n\nLa competencia tiene inscripciones asociadas.`,
+        t('No se puede eliminar'),
+        `${detalleTexto}\n\n${t('La competencia tiene inscripciones asociadas.')}`,
         'warning',
       );
       return;
     }
 
     const resultado = await Swal.fire({
-      title: '¿Eliminar competencia?',
-      text: `${detalleTexto}\n\nEsta acción no se puede deshacer.`,
+      title: t('¿Eliminar competencia?'),
+      text: `${detalleTexto}\n\n${t('Esta acción no se puede deshacer.')}`,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#64748b',
+      confirmButtonText: t('Sí, eliminar'),
+      cancelButtonText: t('Cancelar'),
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
     });
 
     if (!resultado.isConfirmed) return;
@@ -228,23 +238,23 @@ export default function ListadoCompetencias() {
     try {
       await eliminarCompetencia(competencia.id);
       await Swal.fire(
-        '¡Eliminada!',
-        'La competencia fue eliminada correctamente.',
+        t('¡Eliminada!'),
+        t('La competencia fue eliminada correctamente.'),
         'success',
       );
       solicitarRecarga();
     } catch (err) {
       if (err.status === 404) {
         await Swal.fire(
-          'Error',
-          err.message || 'La competencia ya no existe.',
+          t('Error'),
+          t(err.message || 'La competencia ya no existe.'),
           'error',
         );
         solicitarRecarga();
       } else {
         await Swal.fire(
-          'Error',
-          err.message || 'No se pudo eliminar la competencia.',
+          t('Error'),
+          t(err.message || 'No se pudo eliminar la competencia.'),
           'error',
         );
       }
@@ -254,10 +264,10 @@ export default function ListadoCompetencias() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Gestión de Competencias</h1>
+        <h1 className="page-title">{t('Gestión de Competencias')}</h1>
         {puedeGestionar && (
           <button className="btn-nuevo" onClick={handleNuevo}>
-            <Plus size={20} /> Nueva Competencia
+            <Plus size={20} /> {t('Nueva Competencia')}
           </button>
         )}
       </div>
@@ -268,7 +278,7 @@ export default function ListadoCompetencias() {
             <Search className="buscador-icono" size={20} />
             <input
               type="text"
-              placeholder="Buscar por nombre, sede o ciudad..."
+              placeholder={t('Buscar por nombre, sede o ciudad...')}
               className="buscador-input"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
@@ -277,35 +287,38 @@ export default function ListadoCompetencias() {
 
           <select
             className="filtro-estado"
-            aria-label="Filtrar por estado"
+            aria-label={t('Filtrar por estado')}
             value={estado}
             onChange={cambiarEstadoFiltro}
           >
-            <option value="">Todas</option>
-            <option value="Programada">Programada</option>
-            <option value="En curso">En curso</option>
-            <option value="Finalizada">Finalizada</option>
+            <option value="">{t('Todas')}</option>
+            <option value="Programada">{t('Programada')}</option>
+            <option value="En curso">{t('En curso')}</option>
+            <option value="Finalizada">{t('Finalizada')}</option>
           </select>
         </div>
 
-        <table className="tabla-datos">
-          <thead>
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
+            <thead>
             <tr>
-              <th>Código</th>
-              <th>Nombre</th>
-              <th>Estado</th>
-              <th>Inicio</th>
-              <th>Fin previsto</th>
-              <th>Sede</th>
-              <th>Ciudad</th>
-              {puedeGestionar && <th className="text-center">Acciones</th>}
+              <th>{t('Código')}</th>
+              <th>{t('Nombre')}</th>
+              <th>{t('Estado')}</th>
+              <th>{t('Inicio')}</th>
+              <th>{t('Fin previsto')}</th>
+              <th>{t('Sede')}</th>
+              <th>{t('Ciudad')}</th>
+              {puedeGestionar && (
+                <th className="text-center">{t('Acciones')}</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {cargando ? (
               <tr>
                 <td colSpan="8" className="text-center" style={{ padding: '2rem' }}>
-                  Cargando competencias...
+                  {t('Cargando competencias...')}
                 </td>
               </tr>
             ) : error ? (
@@ -315,17 +328,19 @@ export default function ListadoCompetencias() {
                   className="text-center tabla-error"
                   style={{ padding: '2rem' }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : competencias.length === 0 ? (
-              <tr>
-                <td colSpan="8" className="text-center" style={{ padding: '2rem' }}>
-                  {totalElements === 0
+              <EstadoVacio
+                colSpan={8}
+                icono={Trophy}
+                mensaje={
+                  totalElements === 0
                     ? 'No se encontraron competencias'
-                    : 'No hay competencias en esta página.'}
-                </td>
-              </tr>
+                    : 'No hay competencias en esta página.'
+                }
+              />
             ) : (
               competencias.map((competencia) => (
                 <tr key={competencia.id}>
@@ -333,7 +348,7 @@ export default function ListadoCompetencias() {
                   <td>{competencia.nombre}</td>
                   <td>
                     <span className={`badge${claseEstado(competencia.estado)}`}>
-                      {competencia.estado}
+                      {t(competencia.estado)}
                     </span>
                   </td>
                   <td>{formatFecha(competencia.fechaInicio)}</td>
@@ -351,7 +366,7 @@ export default function ListadoCompetencias() {
                           }
                         >
                           <Play size={16} />
-                          <span>Iniciar</span>
+                          <span>{t('Iniciar')}</span>
                         </button>
                       )}
                       {competencia.estado === 'En curso' && (
@@ -362,19 +377,19 @@ export default function ListadoCompetencias() {
                           }
                         >
                           <Flag size={16} />
-                          <span>Finalizar</span>
+                          <span>{t('Finalizar')}</span>
                         </button>
                       )}
                       <button
                         className="btn-accion btn-eliminar"
-                        title="Eliminar"
+                        title={t('Eliminar')}
                         onClick={() => eliminar(competencia)}
                       >
                         <Trash2 size={18} />
                       </button>
                       <button
                         className="btn-accion btn-editar"
-                        title="Editar"
+                        title={t('Editar')}
                         onClick={() => handleEditar(competencia)}
                       >
                         <Pencil size={18} />
@@ -386,7 +401,8 @@ export default function ListadoCompetencias() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
 
         <Paginacion
           page={page}

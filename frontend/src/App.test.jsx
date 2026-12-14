@@ -295,6 +295,73 @@ describe('Navegación a Marcas', () => {
   });
 });
 
+describe('Menú móvil', () => {
+  function simularAnchoMovil() {
+    window.matchMedia = vi.fn(() => ({
+      matches: true,
+      media: '(max-width: 767px), (max-width: 1024px) and (max-height: 520px) and (orientation: landscape)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  }
+
+  afterEach(() => {
+    delete window.matchMedia;
+  });
+
+  it('no muestra la barra móvil en escritorio', () => {
+    window.history.pushState({}, '', '/paises');
+
+    render(<App />);
+
+    expect(
+      screen.queryByRole('button', { name: 'Abrir menú' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Atletas' })).toBeInTheDocument();
+  });
+
+  it('abre la gaveta, la cierra con el overlay y libera el enlace', () => {
+    window.history.pushState({}, '', '/paises');
+    simularAnchoMovil();
+
+    const { container } = render(<App />);
+    const boton = screen.getByRole('button', { name: 'Abrir menú' });
+    const sidebar = container.querySelector('.sidebar');
+
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+    expect(sidebar).not.toHaveClass('sidebar--movil-abierto');
+    expect(screen.queryByRole('link', { name: 'Atletas' })).not.toBeInTheDocument();
+
+    fireEvent.click(boton);
+
+    expect(boton).toHaveAttribute('aria-expanded', 'true');
+    expect(sidebar).toHaveClass('sidebar--movil-abierto');
+    expect(screen.getByRole('link', { name: 'Atletas' })).toBeInTheDocument();
+
+    const overlay = container.querySelector('.menu-overlay');
+    expect(overlay).not.toBeNull();
+    fireEvent.click(overlay);
+
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+    expect(sidebar).not.toHaveClass('sidebar--movil-abierto');
+    expect(container.querySelector('.menu-overlay')).toBeNull();
+  });
+
+  it('cierra la gaveta al navegar a otra página', async () => {
+    window.history.pushState({}, '', '/paises');
+    simularAnchoMovil();
+
+    const { container } = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Atletas' }));
+
+    expect(container.querySelector('.sidebar')).not.toHaveClass(
+      'sidebar--movil-abierto',
+    );
+    await waitFor(() => expect(window.location.pathname).toBe('/atletas'));
+  });
+});
+
 describe('Navegación a Reportes', () => {
   it('el sidebar enlaza a /reportes y renderiza la página con sus pestañas', async () => {
     window.history.pushState({}, '', '/paises');

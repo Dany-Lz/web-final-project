@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Activity } from 'lucide-react';
 import { obtenerAtletas } from '../api/atletaApi';
 import { obtenerProgresion } from '../api/reporteApi';
 import { obtenerTiposPrueba } from '../api/tipoPruebaApi';
@@ -10,7 +11,9 @@ import {
 } from '../utils/formatoReportes';
 import { generarPdfProgresion } from '../utils/pdfReportes';
 import BotonDescargaPdf from './BotonDescargaPdf';
+import EstadoVacio from './EstadoVacio';
 import SelectorBuscable from './SelectorBuscable';
+import { useI18n } from '../i18n/useI18n.js';
 
 const MENSAJE_ERROR =
   'No se pudo cargar la progresión. Verifique que el servidor esté encendido.';
@@ -25,6 +28,7 @@ const nombreCompleto = (atleta) =>
   [atleta?.nombre, atleta?.apellidos].filter(Boolean).join(' ').trim();
 
 export default function ProgresionReporte() {
+  const { t } = useI18n();
   const [tipos, setTipos] = useState([]);
   const [cargandoTipos, setCargandoTipos] = useState(true);
   const [errorTipos, setErrorTipos] = useState('');
@@ -130,33 +134,33 @@ export default function ProgresionReporte() {
     <div>
       <div className="reportes-toolbar reportes-toolbar--progresion">
         <div className="reportes-filtro">
-          <label htmlFor="progresion-atleta">Atleta</label>
+          <label htmlFor="progresion-atleta">{t('Atleta')}</label>
           <SelectorBuscable
             id="progresion-atleta"
-            ariaLabel="Buscar atleta"
-            placeholder="Buscar atleta por nombre, apellidos o CI..."
+            ariaLabel={t('Buscar atleta')}
+            placeholder={t('Buscar atleta por nombre, apellidos o CI...')}
             buscar={buscarAtletas}
             obtenerClave={(item) => item.numId}
             obtenerEtiqueta={(item) =>
               `${nombreCompleto(item)} — ${item.numId}`
             }
-            mensajeCargando="Cargando atletas..."
-            mensajeError="No se pudieron cargar los atletas."
-            mensajeVacio="No hay atletas disponibles."
-            mensajeSinResultados="No se encontraron atletas."
+            mensajeCargando={t('Cargando atletas...')}
+            mensajeError={t('No se pudieron cargar los atletas.')}
+            mensajeVacio={t('No hay atletas disponibles.')}
+            mensajeSinResultados={t('No se encontraron atletas.')}
             onSeleccion={seleccionarAtleta}
           />
         </div>
 
         <div className="reportes-filtro">
-          <label htmlFor="progresion-tipo">Tipo de prueba</label>
+          <label htmlFor="progresion-tipo">{t('Tipo de prueba')}</label>
           <select
             id="progresion-tipo"
             value={idTipoPrueba}
             onChange={cambiarTipoPrueba}
             disabled={cargandoTipos || Boolean(errorTipos) || sinTipos}
           >
-            <option value="">Seleccione una prueba</option>
+            <option value="">{t('Seleccione una prueba')}</option>
             {tipos.map((tipo) => (
               <option key={tipo.idTipoPrueba} value={tipo.idTipoPrueba}>
                 {`${tipo.nombre} (${tipo.unidadMedida})`}
@@ -172,53 +176,55 @@ export default function ProgresionReporte() {
       </div>
 
       {cargandoTipos && (
-        <span className="reportes-estado">Cargando tipos de prueba...</span>
+        <span className="reportes-estado">
+          {t('Cargando tipos de prueba...')}
+        </span>
       )}
 
       {!cargandoTipos && errorTipos && (
         <div className="reportes-error" role="alert">
-          <span>{errorTipos}</span>
+          <span>{t(errorTipos)}</span>
           <button
             type="button"
             className="reportes-reintentar"
             onClick={() => setIntentoTipos((prev) => prev + 1)}
           >
-            Reintentar
+            {t('Reintentar')}
           </button>
         </div>
       )}
 
       {sinTipos ? (
-        <span className="reportes-estado">{MENSAJE_SIN_TIPOS}</span>
+        <EstadoVacio icono={Activity} mensaje={MENSAJE_SIN_TIPOS} />
       ) : cargandoTipos || errorTipos ? null : !atleta || !idTipoPrueba ? (
-        <span className="reportes-estado">{MENSAJE_SIN_SELECCION}</span>
+        <EstadoVacio icono={Activity} mensaje={MENSAJE_SIN_SELECCION} />
       ) : cargando ? (
-        <span className="reportes-estado">Cargando reporte...</span>
+        <span className="reportes-estado">{t('Cargando reporte...')}</span>
       ) : error ? (
         <div className="reportes-error" role="alert">
-          <span>{error}</span>
+          <span>{t(error)}</span>
           <button
             type="button"
             className="reportes-reintentar"
             onClick={() => setIntento((prev) => prev + 1)}
           >
-            Reintentar
+            {t('Reintentar')}
           </button>
         </div>
       ) : marcas.length === 0 ? (
-        <span className="reportes-estado">{MENSAJE_VACIO}</span>
+        <EstadoVacio icono={Activity} mensaje={MENSAJE_VACIO} />
       ) : (
         <div className="reportes-tabla-wrapper">
           <table className="reportes-tabla">
             <thead>
               <tr>
-                <th>Fecha de competencia</th>
-                <th>Competencia</th>
-                <th>Valor</th>
-                <th>Unidad</th>
-                <th>Puesto</th>
-                <th>Variación</th>
-                <th>Tendencia</th>
+                <th>{t('Fecha de competencia')}</th>
+                <th>{t('Competencia')}</th>
+                <th>{t('Valor')}</th>
+                <th>{t('Unidad')}</th>
+                <th>{t('Puesto')}</th>
+                <th>{t('Variación')}</th>
+                <th>{t('Tendencia')}</th>
               </tr>
             </thead>
             <tbody>
@@ -230,7 +236,7 @@ export default function ProgresionReporte() {
                   <td>{progresion?.unidadMedida || '—'}</td>
                   <td>{formatearPuesto(marca.puesto)}</td>
                   <td>{formatearVariacion(marca.variacion)}</td>
-                  <td>{marca.tendencia}</td>
+                  <td>{t(marca.tendencia)}</td>
                 </tr>
               ))}
             </tbody>

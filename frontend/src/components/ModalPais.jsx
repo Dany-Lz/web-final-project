@@ -8,6 +8,7 @@ import {
   validarCampo,
   validarFormulario,
 } from "../utils/validacionesPais";
+import { useI18n } from "../i18n/useI18n.js";
 
 const MENSAJE_ID_EXISTENTE = "Ya existe un país con este ID.";
 
@@ -17,6 +18,7 @@ const construirEstadoInicial = (paisEditar) => ({
 });
 
 export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
+  const { t } = useI18n();
   const esEdicion = Boolean(paisEditar);
 
   const [formData, setFormData] = useState(() => construirEstadoInicial(paisEditar));
@@ -86,8 +88,8 @@ export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
       );
       setTouched(allTouched);
       return Swal.fire(
-        "Atención",
-        "Por favor, corrija los errores en rojo antes de guardar.",
+        t("Atención"),
+        t("Por favor, corrija los errores en rojo antes de guardar."),
         "warning",
       );
     }
@@ -98,22 +100,22 @@ export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
     try {
       await guardarPais(payload, esEdicion);
       Swal.fire(
-        "¡Éxito!",
-        `País ${esEdicion ? "actualizado" : "creado"} correctamente.`,
+        t("¡Éxito!"),
+        t(`País ${esEdicion ? "actualizado" : "creado"} correctamente.`),
         "success",
       );
       onGuardado();
       onClose();
     } catch (error) {
       // El servidor es la autoridad: mostramos su mensaje sin cerrar el modal.
-      Swal.fire("Error del Servidor", error.message, "error");
+      Swal.fire(t("Error del Servidor"), t(error.message), "error");
     }
   };
 
   const renderError = (fieldName) => {
     const error = getFieldError(fieldName, formData[fieldName]);
     if (touched[fieldName] && error) {
-      return <span className="input-error-text">{error}</span>;
+      return <span className="input-error-text">{t(error)}</span>;
     }
     return null;
   };
@@ -127,7 +129,7 @@ export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{esEdicion ? "Editar País" : "Nuevo País"}</h2>
+          <h2>{t(esEdicion ? "Editar País" : "Nuevo País")}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -135,7 +137,7 @@ export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
 
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <div className="form-group">
-            <label>ID del País *</label>
+            <label>{t("ID del País *")}</label>
             <input
               type="text"
               name="id"
@@ -150,7 +152,7 @@ export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
           </div>
 
           <div className="form-group">
-            <label>Nombre del País *</label>
+            <label>{t("Nombre del País *")}</label>
             <input
               type="text"
               name="nombre"
@@ -164,7 +166,7 @@ export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t("Cancelar")}
             </button>
             <button
               type="submit"
@@ -175,7 +177,7 @@ export default function ModalPais({ isOpen, onClose, paisEditar, onGuardado }) {
                 cursor: isFormValid ? "pointer" : "not-allowed",
               }}
             >
-              Guardar
+              {t("Guardar")}
             </button>
           </div>
         </form>

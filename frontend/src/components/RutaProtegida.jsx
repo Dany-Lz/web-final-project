@@ -1,12 +1,11 @@
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 
 export default function RutaProtegida({ children, roles }) {
   const { estaAutenticado, rol } = useAuth();
-  const location = useLocation();
 
   if (!estaAutenticado) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return <Navigate to="/login" replace />;
   }
 
   if (roles && !roles.includes(rol)) {

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Trophy } from 'lucide-react';
 import { obtenerMedallero } from '../api/reporteApi';
 import { formatearMedallas } from '../utils/formatoReportes';
 import { generarPdfMedallero } from '../utils/pdfReportes';
 import BotonDescargaPdf from './BotonDescargaPdf';
+import EstadoVacio from './EstadoVacio';
+import { useI18n } from '../i18n/useI18n.js';
 
 const MENSAJE_ERROR =
   'No se pudo cargar el medallero. Verifique que el servidor esté encendido.';
@@ -14,6 +17,7 @@ export default function MedalleroReporte({
   errorCompetencias = '',
   onReintentarCompetencias,
 }) {
+  const { t } = useI18n();
   const [idComp, setIdComp] = useState('');
   const [medallero, setMedallero] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -55,13 +59,13 @@ export default function MedalleroReporte({
     <div>
       <div className="reportes-toolbar">
         <div className="reportes-filtro">
-          <label htmlFor="medallero-competencia">Competencia</label>
+          <label htmlFor="medallero-competencia">{t('Competencia')}</label>
           <select
             id="medallero-competencia"
             value={idComp}
             onChange={(e) => setIdComp(e.target.value)}
           >
-            <option value="">Todas</option>
+            <option value="">{t('Todas')}</option>
             {competencias.map((item) => (
               <option key={item.idComp} value={item.idComp}>
                 {item.nombreComp}
@@ -77,44 +81,46 @@ export default function MedalleroReporte({
       </div>
 
       {cargandoCompetencias && (
-        <span className="reportes-estado">Cargando competencias...</span>
+        <span className="reportes-estado">
+          {t('Cargando competencias...')}
+        </span>
       )}
 
       {!cargandoCompetencias && errorCompetencias && (
         <div className="reportes-error" role="alert">
-          <span>{errorCompetencias}</span>
+          <span>{t(errorCompetencias)}</span>
           <button
             type="button"
             className="reportes-reintentar"
             onClick={onReintentarCompetencias}
           >
-            Reintentar
+            {t('Reintentar')}
           </button>
         </div>
       )}
 
       {cargando ? (
-        <span className="reportes-estado">Cargando reporte...</span>
+        <span className="reportes-estado">{t('Cargando reporte...')}</span>
       ) : error ? (
         <div className="reportes-error" role="alert">
-          <span>{error}</span>
+          <span>{t(error)}</span>
           <button
             type="button"
             className="reportes-reintentar"
             onClick={() => setIntento((prev) => prev + 1)}
           >
-            Reintentar
+            {t('Reintentar')}
           </button>
         </div>
       ) : medallero.length === 0 ? (
-        <span className="reportes-estado">{MENSAJE_VACIO}</span>
+        <EstadoVacio icono={Trophy} mensaje={MENSAJE_VACIO} />
       ) : (
         <div className="reportes-tabla-wrapper">
           <table className="reportes-tabla">
             <thead>
               <tr>
-                <th>País</th>
-                <th>Medallas</th>
+                <th>{t('País')}</th>
+                <th>{t('Medallas')}</th>
               </tr>
             </thead>
             <tbody>

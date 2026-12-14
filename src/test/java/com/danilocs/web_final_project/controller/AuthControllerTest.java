@@ -1,10 +1,13 @@
 package com.danilocs.web_final_project.controller;
 
 import com.danilocs.web_final_project.dto.CambioClaveRequestDTO;
+import com.danilocs.web_final_project.dto.UsuarioResponseDTO;
 import com.danilocs.web_final_project.model.Rol;
 import com.danilocs.web_final_project.model.Usuario;
 import com.danilocs.web_final_project.repository.UsuarioRepository;
 import com.danilocs.web_final_project.security.JwtService;
+import com.danilocs.web_final_project.service.CorreoService;
+import com.danilocs.web_final_project.service.ResultadoCorreo;
 import com.danilocs.web_final_project.service.UsuarioService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +32,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -49,6 +53,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private UsuarioService usuarioService;
+
+    @MockitoBean
+    private CorreoService correoService;
 
     private Authentication autenticacion(String nombre) {
         UserDetails detalles = User.withUsername(nombre)
@@ -135,6 +142,12 @@ class AuthControllerTest {
 
     @Test
     void cambiarClavePropiaResponde204YUsaLaCuentaAutenticada() throws Exception {
+        UsuarioResponseDTO respuesta = new UsuarioResponseDTO(
+                7L, "ana", "ana@example.com", Rol.CONSULTOR, true);
+        when(usuarioService.cambiarClavePropia(eq("ana"), any(CambioClaveRequestDTO.class)))
+                .thenReturn(respuesta);
+        when(correoService.avisarCambioClave(respuesta)).thenReturn(ResultadoCorreo.ENVIADO);
+
         mockMvc.perform(post("/api/auth/cambiar-clave")
                         .principal(autenticacion("ana"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -144,6 +157,27 @@ class AuthControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(usuarioService).cambiarClavePropia(eq("ana"), any(CambioClaveRequestDTO.class));
+        verify(correoService).avisarCambioClave(respuesta);
+    }
+
+    @Test
+    void cambiarClaveMarcaAvisoNoConfirmadoSiElCorreoFalla() throws Exception {
+        UsuarioResponseDTO respuesta = new UsuarioResponseDTO(
+                7L, "ana", "ana@example.com", Rol.CONSULTOR, true);
+        when(usuarioService.cambiarClavePropia(eq("ana"), any(CambioClaveRequestDTO.class)))
+                .thenReturn(respuesta);
+        when(correoService.avisarCambioClave(respuesta))
+                .thenReturn(ResultadoCorreo.NO_CONFIRMADO);
+
+        mockMvc.perform(post("/api/auth/cambiar-clave")
+                        .principal(autenticacion("ana"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"claveActual":"clave1234","claveNueva":"nuevaClave1"}
+                                """))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string(
+                        CorreoAvisoHttp.HEADER, CorreoAvisoHttp.NO_CONFIRMADO));
     }
 
     @Test

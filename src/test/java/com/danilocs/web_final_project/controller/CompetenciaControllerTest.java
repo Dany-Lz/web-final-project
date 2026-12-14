@@ -9,6 +9,8 @@ import com.danilocs.web_final_project.exceptions.ParametrosInvalidosException;
 import com.danilocs.web_final_project.exceptions.RecursoNoEncontradoException;
 import com.danilocs.web_final_project.exceptions.ValidacionCompetenciaException;
 import com.danilocs.web_final_project.service.CompetenciaService;
+import com.danilocs.web_final_project.service.CorreoService;
+import com.danilocs.web_final_project.service.ResultadoCorreo;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,12 +27,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -46,6 +50,9 @@ class CompetenciaControllerTest {
 
     @MockitoBean
     private CompetenciaService competenciaService;
+
+    @MockitoBean
+    private CorreoService correoService;
 
     private CompetenciaResponseDTO copa() {
         return new CompetenciaResponseDTO(
@@ -163,6 +170,7 @@ class CompetenciaControllerTest {
     @Test
     void crearCompetenciaValidaResponde200ConEstadoProgramada() throws Exception {
         when(competenciaService.crear(any())).thenReturn(copa());
+        when(correoService.avisarCompetencia(copa())).thenReturn(ResultadoCorreo.ENVIADO);
 
         mockMvc.perform(post("/api/competencias")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -170,6 +178,22 @@ class CompetenciaControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("C001"))
                 .andExpect(jsonPath("$.estado").value("Programada"));
+
+        verify(correoService).avisarCompetencia(copa());
+    }
+
+    @Test
+    void crearCompetenciaMarcaAvisoNoConfirmadoSiElCorreoFalla() throws Exception {
+        when(competenciaService.crear(any())).thenReturn(copa());
+        when(correoService.avisarCompetencia(copa()))
+                .thenReturn(ResultadoCorreo.NO_CONFIRMADO);
+
+        mockMvc.perform(post("/api/competencias")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(JSON_COMPETENCIA))
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                        CorreoAvisoHttp.HEADER, CorreoAvisoHttp.NO_CONFIRMADO));
     }
 
     @Test
@@ -293,6 +317,44 @@ class CompetenciaControllerTest {
                 ArgumentCaptor.forClass(EstadoCompetenciaRequestDTO.class);
         verify(competenciaService).cambiarEstado(eq("C001"), captor.capture());
         assertEquals("En curso", captor.getValue().estado());
+        verify(correoService, never()).avisarCompetencia(any());
+    }
+
+    @Test
+    void cambiarEstadoAFinalizadaNotificaLaCompetencia() throws Exception {
+        CompetenciaResponseDTO finalizada = new CompetenciaResponseDTO(
+                "C001", "Copa", "Finalizada",
+                LocalDate.of(2030, 5, 1), LocalDate.of(2030, 5, 2),
+                "ESTSC", "Estadio Guillermón Moncada", "SCU", "Santiago de Cuba", 2L);
+        when(competenciaService.cambiarEstado(eq("C001"), any())).thenReturn(finalizada);
+        when(correoService.avisarCompetencia(finalizada))
+                .thenReturn(ResultadoCorreo.ENVIADO);
+
+        mockMvc.perform(put("/api/competencias/C001/estado")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"estado\": \"Finalizada\" }"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("Finalizada"));
+
+        verify(correoService).avisarCompetencia(finalizada);
+    }
+
+    @Test
+    void cambiarEstadoAFinalizadaMarcaAvisoNoConfirmadoSiElCorreoFalla() throws Exception {
+        CompetenciaResponseDTO finalizada = new CompetenciaResponseDTO(
+                "C001", "Copa", "Finalizada",
+                LocalDate.of(2030, 5, 1), LocalDate.of(2030, 5, 2),
+                "ESTSC", "Estadio Guillermón Moncada", "SCU", "Santiago de Cuba", 2L);
+        when(competenciaService.cambiarEstado(eq("C001"), any())).thenReturn(finalizada);
+        when(correoService.avisarCompetencia(finalizada))
+                .thenReturn(ResultadoCorreo.NO_CONFIRMADO);
+
+        mockMvc.perform(put("/api/competencias/C001/estado")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{ \"estado\": \"Finalizada\" }"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(
+                        CorreoAvisoHttp.HEADER, CorreoAvisoHttp.NO_CONFIRMADO));
     }
 
     @Test

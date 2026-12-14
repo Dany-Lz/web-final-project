@@ -106,7 +106,9 @@ describe('consultarExistenciaPais', () => {
   it('rechaza cuando falla la red', async () => {
     fetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
-    await expect(consultarExistenciaPais('CUB')).rejects.toThrow('Failed to fetch');
+    await expect(consultarExistenciaPais('CUB')).rejects.toThrow(
+      'No se pudo conectar con el servidor.',
+    );
   });
 });
 

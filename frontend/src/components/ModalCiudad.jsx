@@ -13,6 +13,7 @@ import {
   validarCampo,
   validarFormulario,
 } from "../utils/validacionesCiudad";
+import { useI18n } from "../i18n/useI18n.js";
 
 const MENSAJE_ID_EXISTENTE = "Ya existe una ciudad con este ID.";
 const MENSAJE_NOMBRE_DUPLICADO =
@@ -31,6 +32,7 @@ export default function ModalCiudad({
   ciudadEditar,
   onGuardado,
 }) {
+  const { t } = useI18n();
   const esEdicion = Boolean(ciudadEditar);
 
   const [formData, setFormData] = useState(() =>
@@ -227,8 +229,8 @@ export default function ModalCiudad({
       );
       setTouched(allTouched);
       return Swal.fire(
-        "Atención",
-        "Por favor, corrija los errores en rojo antes de guardar.",
+        t("Atención"),
+        t("Por favor, corrija los errores en rojo antes de guardar."),
         "warning",
       );
     }
@@ -243,8 +245,8 @@ export default function ModalCiudad({
     try {
       await guardarCiudad(payload, esEdicion);
       Swal.fire(
-        "¡Éxito!",
-        `Ciudad ${esEdicion ? "actualizada" : "creada"} correctamente.`,
+        t("¡Éxito!"),
+        t(`Ciudad ${esEdicion ? "actualizada" : "creada"} correctamente.`),
         "success",
       );
       onGuardado();
@@ -261,14 +263,14 @@ export default function ModalCiudad({
         setTouched((prev) => ({ ...prev, id: true }));
         return;
       }
-      Swal.fire("Error del Servidor", mensaje, "error");
+      Swal.fire(t("Error del Servidor"), t(mensaje), "error");
     }
   };
 
   const renderError = (fieldName) => {
     const error = getFieldError(fieldName, formData[fieldName]);
     if (touched[fieldName] && error) {
-      return <span className="input-error-text">{error}</span>;
+      return <span className="input-error-text">{t(error)}</span>;
     }
     return null;
   };
@@ -282,7 +284,7 @@ export default function ModalCiudad({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{esEdicion ? "Editar Ciudad" : "Nueva Ciudad"}</h2>
+          <h2>{t(esEdicion ? "Editar Ciudad" : "Nueva Ciudad")}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -290,7 +292,7 @@ export default function ModalCiudad({
 
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <div className="form-group">
-            <label>ID de la Ciudad *</label>
+            <label>{t("ID de la Ciudad *")}</label>
             <input
               type="text"
               name="id"
@@ -303,12 +305,12 @@ export default function ModalCiudad({
             />
             {renderError("id")}
             {!esEdicion && verificandoId && (
-              <span className="input-error-text">Verificando ID...</span>
+              <span className="input-error-text">{t("Verificando ID...")}</span>
             )}
           </div>
 
           <div className="form-group">
-            <label>Nombre de la Ciudad *</label>
+            <label>{t("Nombre de la Ciudad *")}</label>
             <input
               type="text"
               name="nombre"
@@ -319,12 +321,12 @@ export default function ModalCiudad({
             />
             {renderError("nombre")}
             {verificandoNombre && (
-              <span className="input-error-text">Verificando nombre...</span>
+              <span className="input-error-text">{t("Verificando nombre...")}</span>
             )}
           </div>
 
           <div className="form-group">
-            <label>País *</label>
+            <label>{t("País *")}</label>
             <select
               name="idPais"
               value={formData.idPais}
@@ -335,7 +337,7 @@ export default function ModalCiudad({
               }
               className={inputClass("idPais")}
             >
-              <option value="">Seleccione un país</option>
+              <option value="">{t("Seleccione un país")}</option>
               {paises.map((pais) => (
                 <option key={pais.id} value={pais.id}>
                   {pais.nombre}
@@ -344,28 +346,30 @@ export default function ModalCiudad({
             </select>
             {renderError("idPais")}
             {cargandoPaises && (
-              <span className="input-error-text">Cargando países...</span>
+              <span className="input-error-text">{t("Cargando países...")}</span>
             )}
             {errorPaises && (
               <div>
-                <span className="input-error-text">{errorPaises}</span>
+                <span className="input-error-text">{t(errorPaises)}</span>
                 <button
                   type="button"
                   className="btn-cancelar"
                   onClick={() => setIntentoPaises((prev) => prev + 1)}
                 >
-                  Reintentar
+                  {t("Reintentar")}
                 </button>
               </div>
             )}
             {!cargandoPaises && !errorPaises && paises.length === 0 && (
-              <span className="input-error-text">No hay países disponibles.</span>
+              <span className="input-error-text">
+                {t("No hay países disponibles.")}
+              </span>
             )}
           </div>
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t("Cancelar")}
             </button>
             <button
               type="submit"
@@ -376,7 +380,7 @@ export default function ModalCiudad({
                 cursor: isFormValid ? "pointer" : "not-allowed",
               }}
             >
-              Guardar
+              {t("Guardar")}
             </button>
           </div>
         </form>

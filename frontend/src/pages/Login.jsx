@@ -1,23 +1,24 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Trophy } from 'lucide-react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { login as iniciarSesion } from '../api/authApi';
+import CampoClave from '../components/CampoClave';
+import LogoAthelon from '../components/LogoAthelon';
+import SelectorIdioma from '../i18n/SelectorIdioma.jsx';
+import { useI18n } from '../i18n/useI18n.js';
 import './Login.css';
 
 export default function Login() {
+  const { t } = useI18n();
   const { estaAutenticado, login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [usuario, setUsuario] = useState('');
   const [clave, setClave] = useState('');
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
-  const destino = location.state?.from?.pathname
-    ? `${location.state.from.pathname}${location.state.from.search || ''}`
-    : '/atletas';
+  const destino = '/atletas';
 
   if (estaAutenticado) {
     return <Navigate to={destino} replace />;
@@ -50,53 +51,54 @@ export default function Login() {
     <div className="login">
       <div className="login__card">
         <div className="login__marca">
-          <Trophy size={36} style={{ color: 'var(--color-primario)' }} />
-          <span>SportApp</span>
+          <LogoAthelon size={44} title="Athelon" />
+          <span className="login__nombre">Athelon</span>
         </div>
-        <h1 className="login__titulo">Iniciar sesión</h1>
+        <h1 className="login__titulo">{t('Iniciar sesión')}</h1>
         <p className="login__subtitulo">
-          Ingresa tus credenciales para acceder al sistema.
+          {t('Ingresa tus credenciales para acceder al sistema.')}
         </p>
+
+        <SelectorIdioma className="selector-idioma--login" />
 
         {sesionExpirada && (
           <p className="login__aviso" role="status">
-            Tu sesión expiró. Inicia sesión nuevamente.
+            {t('Tu sesión expiró. Inicia sesión nuevamente.')}
           </p>
         )}
 
         <form className="login__form" onSubmit={handleSubmit} noValidate>
           <label className="login__campo">
-            <span>Usuario</span>
+            <span>{t('Usuario')}</span>
             <input
               type="text"
               name="usuario"
               autoComplete="username"
               value={usuario}
               onChange={(evento) => setUsuario(evento.target.value)}
-              placeholder="Tu usuario"
+              placeholder={t('Tu usuario')}
             />
           </label>
 
-          <label className="login__campo">
-            <span>Contraseña</span>
-            <input
-              type="password"
-              name="clave"
-              autoComplete="current-password"
-              value={clave}
-              onChange={(evento) => setClave(evento.target.value)}
-              placeholder="Tu contraseña"
-            />
-          </label>
+          <CampoClave
+            id="login-clave"
+            name="clave"
+            label={t('Contraseña')}
+            autoComplete="current-password"
+            value={clave}
+            onChange={(evento) => setClave(evento.target.value)}
+            placeholder={t('Tu contraseña')}
+            className="login__campo"
+          />
 
           {error && (
             <p className="login__error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
 
           <button className="login__boton" type="submit" disabled={enviando}>
-            {enviando ? 'Ingresando...' : 'Iniciar sesión'}
+            {enviando ? t('Ingresando...') : t('Iniciar sesión')}
           </button>
         </form>
       </div>

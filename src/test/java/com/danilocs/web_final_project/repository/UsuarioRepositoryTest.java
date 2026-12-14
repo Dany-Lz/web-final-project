@@ -7,9 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -61,5 +65,28 @@ class UsuarioRepositoryTest {
         assertEquals(
                 administradoresPrevios + 1,
                 usuarioRepository.countByRolAndActivoTrue(Rol.ADMINISTRADOR));
+    }
+
+    @Test
+    void buscaOrganizadoresYAdministradoresActivos() {
+        Usuario organizador = usuario(
+                "OrganizadorCorreo", "organizador.correo@example.com", Rol.ORGANIZADOR, true);
+        Usuario administrador = usuario(
+                "AdminCorreo", "admin.correo@example.com", Rol.ADMINISTRADOR, true);
+        Usuario organizadorInactivo = usuario(
+                "OrganizadorInactivo", "organizador.inactivo@example.com", Rol.ORGANIZADOR, false);
+        Usuario consultor = usuario(
+                "ConsultorCorreo", "consultor.correo@example.com", Rol.CONSULTOR, true);
+
+        Set<Long> ids = usuarioRepository.findAllByRolInAndActivoTrue(
+                        List.of(Rol.ORGANIZADOR, Rol.ADMINISTRADOR))
+                .stream()
+                .map(Usuario::getId)
+                .collect(Collectors.toSet());
+
+        assertTrue(ids.contains(organizador.getId()));
+        assertTrue(ids.contains(administrador.getId()));
+        assertFalse(ids.contains(organizadorInactivo.getId()));
+        assertFalse(ids.contains(consultor.getId()));
     }
 }

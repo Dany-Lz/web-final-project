@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useI18n } from '../i18n/useI18n.js';
 
 export default function Paginacion({
   page,
@@ -8,6 +9,7 @@ export default function Paginacion({
   onPageChange,
   disabled = false,
 }) {
+  const { t } = useI18n();
   const inicio = totalElements === 0 ? 0 : page * size + 1;
   const fin = totalElements === 0 ? 0 : Math.min((page + 1) * size, totalElements);
   const paginas = Array.from({ length: totalPages }, (_, indice) => indice);
@@ -17,7 +19,11 @@ export default function Paginacion({
   return (
     <div className="paginacion">
       <div>
-        Mostrando {inicio}–{fin} de {totalElements}
+        {t('Mostrando {inicio}–{fin} de {total}', {
+          inicio,
+          fin,
+          total: totalElements,
+        })}
       </div>
       <div className="paginacion-botones">
         <button
@@ -25,7 +31,7 @@ export default function Paginacion({
           className="btn-pagina"
           onClick={() => onPageChange(page - 1)}
           disabled={disabled || esPrimera}
-          aria-label="Página anterior"
+          aria-label={t('Página anterior')}
         >
           <ChevronLeft size={16} />
         </button>
@@ -48,7 +54,7 @@ export default function Paginacion({
           className="btn-pagina"
           onClick={() => onPageChange(page + 1)}
           disabled={disabled || esUltima}
-          aria-label="Página siguiente"
+          aria-label={t('Página siguiente')}
         >
           <ChevronRight size={16} />
         </button>

@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Search } from 'lucide-react';
+import { useI18n } from '../i18n/useI18n.js';
 import './SelectorBuscable.css';
 
 const normalizarOpciones = (datos) => {
@@ -26,6 +28,7 @@ export default function SelectorBuscable({
   onSeleccion,
   onBlur,
 }) {
+  const { t } = useI18n();
   const idGenerado = useId();
   const idLista = `${id ?? idGenerado}-opciones`;
   const inputRef = useRef(null);
@@ -152,7 +155,7 @@ export default function SelectorBuscable({
           <button
             type="button"
             className="selector-quitar"
-            aria-label="Quitar selección"
+            aria-label={t('Quitar selección')}
             onClick={limpiar}
           >
             &times;
@@ -161,12 +164,13 @@ export default function SelectorBuscable({
       )}
 
       <div className="selector-campo">
+        <Search className="selector-icono" size={20} aria-hidden="true" />
         <input
           id={id}
           ref={inputRef}
           type="search"
           role="combobox"
-          aria-label={ariaLabel}
+          aria-label={t(ariaLabel)}
           aria-autocomplete="list"
           aria-expanded={abierto}
           aria-controls={idLista}
@@ -176,7 +180,7 @@ export default function SelectorBuscable({
               : undefined
           }
           autoComplete="off"
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           value={termino}
           onChange={handleChange}
           onFocus={() => setAbierto(true)}
@@ -207,23 +211,25 @@ export default function SelectorBuscable({
         )}
       </div>
 
-      {cargando && <span className="selector-estado">{mensajeCargando}</span>}
+      {cargando && (
+        <span className="selector-estado">{t(mensajeCargando)}</span>
+      )}
 
       {!cargando && error && (
         <div className="selector-error">
-          <span>{error}</span>
+          <span>{t(error)}</span>
           <button
             type="button"
             className="selector-reintentar"
             onClick={() => setIntento((prev) => prev + 1)}
           >
-            {textoReintentar}
+            {t(textoReintentar)}
           </button>
         </div>
       )}
 
       {!cargando && !error && opciones.length === 0 && (
-        <span className="selector-estado">{mensajeVacioActual}</span>
+        <span className="selector-estado">{t(mensajeVacioActual)}</span>
       )}
     </div>
   );

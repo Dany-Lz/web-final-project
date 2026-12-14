@@ -3,6 +3,7 @@ import { obtenerCompetenciasElegibles } from '../api/reporteApi';
 import MedalleroReporte from '../components/MedalleroReporte';
 import PodioReporte from '../components/PodioReporte';
 import ProgresionReporte from '../components/ProgresionReporte';
+import { useI18n } from '../i18n/useI18n.js';
 import './Reportes.css';
 
 export const MENSAJE_ERROR_COMPETENCIAS =
@@ -15,6 +16,7 @@ const PESTANAS = [
 ];
 
 export default function Reportes() {
+  const { t } = useI18n();
   const [pestana, setPestana] = useState('medallero');
   const [competencias, setCompetencias] = useState([]);
   const [cargandoCompetencias, setCargandoCompetencias] = useState(true);
@@ -58,11 +60,15 @@ export default function Reportes() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Reportes</h1>
+        <h1 className="page-title">{t('Reportes')}</h1>
       </div>
 
       <div className="reportes-card">
-        <div className="reportes-tabs" role="tablist" aria-label="Reportes">
+        <div
+          className="reportes-tabs"
+          role="tablist"
+          aria-label={t('Reportes')}
+        >
           {PESTANAS.map((item) => (
             <button
               key={item.id}
@@ -76,7 +82,7 @@ export default function Reportes() {
               }`}
               onClick={() => setPestana(item.id)}
             >
-              {item.etiqueta}
+              {t(item.etiqueta)}
             </button>
           ))}
         </div>

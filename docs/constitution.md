@@ -2,7 +2,7 @@
 
 1. **Stack backend:** Spring Boot 4.1.2 + Java 23 (el `pom.xml` fija 21 por compatibilidad de Spring Boot) + Maven Wrapper; JPA sobre PostgreSQL existente.
 2. **Stack frontend:** React 19 + Vite; toda llamada al backend por rutas relativas `/api/...` (proxy a 8080).
-3. **Idioma:** código, UI, mensajes de error y commits en español.
+3. **Idioma:** código, commits, mensajes del backend y PDF en español; la UI del frontend se ofrece en español (por defecto) e inglés (i18n solo frontend).
 4. **Specs primero:** `/specs` es la fuente de verdad; no se programa funcionalidad sin spec aprobada.
 5. **BD intocable:** `database/ScriptDB.sql` solo referencia de lectura; prohibido ejecutar creación/restauración/alteración.
 6. **Reglas de negocio en backend:** validar en servidor (edad desde `fecha_nacimiento`, inscripción solo si competencia "Programada", etc.), no solo en la UI.

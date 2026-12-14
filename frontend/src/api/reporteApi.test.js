@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CLAVE_SESION } from '../auth/sesion';
 import {
   MENSAJE_RED,
   obtenerCompetenciasElegibles,
@@ -9,12 +10,42 @@ import {
 
 describe('reporteApi', () => {
   beforeEach(() => {
+    localStorage.clear();
     vi.stubGlobal('fetch', vi.fn());
   });
 
   afterEach(() => {
+    localStorage.clear();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it('envA-a el token de la sesiA3n en las peticiones', async () => {
+    localStorage.setItem(
+      CLAVE_SESION,
+      JSON.stringify({ token: 'token-1' }),
+    );
+    fetch.mockResolvedValue({ ok: true, json: async () => [] });
+
+    await obtenerCompetenciasElegibles();
+
+    const opciones = fetch.mock.calls[0][1];
+    expect(opciones.headers.get('Authorization')).toBe('Bearer token-1');
+  });
+
+  it('propaga el 401 y limpia la sesiA3n', async () => {
+    localStorage.setItem(
+      CLAVE_SESION,
+      JSON.stringify({ token: 'token-1' }),
+    );
+    fetch.mockResolvedValue({
+      ok: false,
+      status: 401,
+      headers: { get: () => null },
+    });
+
+    await expect(obtenerMedallero()).rejects.toMatchObject({ status: 401 });
+    expect(localStorage.getItem(CLAVE_SESION)).toBeNull();
   });
 
   it('consulta el medallero sin filtro cuando no se indica competencia', async () => {

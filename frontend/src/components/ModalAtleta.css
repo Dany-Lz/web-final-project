@@ -1,21 +1,24 @@
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: 1rem;
   background-color: rgba(15, 23, 42, 0.7); /* Fondo oscuro semitransparente */
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   z-index: 1000;
 }
 
 .modal-content {
   background-color: #ffffff;
-  width: 100%;
-  max-width: 600px;
-  max-height: 90vh;
+  width: min(100%, 600px);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
   display: flex;
   flex-direction: column;
   border-radius: 12px;
@@ -158,4 +161,33 @@
 .modal-ayuda {
   color: #64748b;
   font-size: 0.8rem;
+}
+
+@media (max-width: 767px) {
+  .modal-overlay {
+    padding: 0.75rem;
+  }
+
+  .modal-content {
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .modal-footer button {
+    flex: 1 1 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-content {
+    animation: none;
+  }
 }

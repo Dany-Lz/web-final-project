@@ -98,15 +98,15 @@ public class UsuarioService {
     }
 
     @Transactional
-    public void resetearClave(Long id, String claveNueva) {
+    public UsuarioResponseDTO resetearClave(Long id, String claveNueva) {
         Usuario cuenta = buscarPorId(id);
         validarClave(claveNueva);
         cuenta.setClaveHash(passwordEncoder.encode(claveNueva));
-        usuarioRepository.save(cuenta);
+        return aRespuesta(usuarioRepository.save(cuenta));
     }
 
     @Transactional
-    public void cambiarClavePropia(String usuarioAutenticado, CambioClaveRequestDTO dto) {
+    public UsuarioResponseDTO cambiarClavePropia(String usuarioAutenticado, CambioClaveRequestDTO dto) {
         if (dto == null) {
             throw new ValidacionUsuarioException(
                     "Los datos del cambio de contraseña son obligatorios.");
@@ -131,7 +131,7 @@ public class UsuarioService {
         }
         validarClave(dto.claveNueva());
         cuenta.setClaveHash(passwordEncoder.encode(dto.claveNueva()));
-        usuarioRepository.save(cuenta);
+        return aRespuesta(usuarioRepository.save(cuenta));
     }
 
     private Usuario buscarPorId(Long id) {

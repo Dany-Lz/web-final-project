@@ -9,6 +9,7 @@ import {
   validarCampo,
   validarFormulario,
 } from '../utils/validacionesCompetencia';
+import { useI18n } from '../i18n/useI18n.js';
 
 const MENSAJE_ERROR_SEDES = 'No se pudieron cargar las sedes.';
 const MENSAJE_BLOQUEO =
@@ -35,6 +36,7 @@ export default function ModalCompetencia({
   competenciaEditar,
   onGuardado,
 }) {
+  const { t } = useI18n();
   const esEdicion = Boolean(competenciaEditar);
   const estado = competenciaEditar?.estado ?? '';
   const soloNombre = esEdicion && estado !== ESTADO_PROGRAMADA;
@@ -132,8 +134,8 @@ export default function ModalCompetencia({
         campos.reduce((acc, campo) => ({ ...acc, [campo]: true }), prev),
       );
       return Swal.fire(
-        'Atención',
-        'Por favor, corrija los errores en rojo antes de guardar.',
+        t('Atención'),
+        t('Por favor, corrija los errores en rojo antes de guardar.'),
         'warning',
       );
     }
@@ -156,8 +158,8 @@ export default function ModalCompetencia({
     try {
       await guardarCompetencia(payload, esEdicion);
       Swal.fire(
-        '¡Éxito!',
-        `Competencia ${esEdicion ? 'actualizada' : 'creada'} correctamente.`,
+        t('¡Éxito!'),
+        t(`Competencia ${esEdicion ? 'actualizada' : 'creada'} correctamente.`),
         'success',
       );
       onGuardado?.();
@@ -165,7 +167,7 @@ export default function ModalCompetencia({
     } catch (error) {
       const mensaje = error?.message || 'Ocurrió un error en el servidor.';
       if (ubicarErrorServidor(mensaje)) return;
-      Swal.fire('Error del Servidor', mensaje, 'error');
+      Swal.fire(t('Error del Servidor'), t(mensaje), 'error');
     } finally {
       setGuardando(false);
     }
@@ -174,7 +176,7 @@ export default function ModalCompetencia({
   const renderError = (fieldName) => {
     const error = getFieldError(fieldName, formData[fieldName]);
     if (touched[fieldName] && error) {
-      return <span className="input-error-text">{error}</span>;
+      return <span className="input-error-text">{t(error)}</span>;
     }
     return null;
   };
@@ -188,7 +190,7 @@ export default function ModalCompetencia({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{esEdicion ? 'Editar Competencia' : 'Nueva Competencia'}</h2>
+          <h2>{t(esEdicion ? 'Editar Competencia' : 'Nueva Competencia')}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -197,13 +199,13 @@ export default function ModalCompetencia({
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           {!esEdicion && (
             <p className="modal-info">
-              La competencia se creará como Programada.
+              {t('La competencia se creará como Programada.')}
             </p>
           )}
-          {soloNombre && <p className="modal-info">{MENSAJE_BLOQUEO}</p>}
+          {soloNombre && <p className="modal-info">{t(MENSAJE_BLOQUEO)}</p>}
 
           <div className="form-group">
-            <label>Nombre *</label>
+            <label>{t('Nombre *')}</label>
             <input
               type="text"
               name="nombre"
@@ -218,7 +220,7 @@ export default function ModalCompetencia({
 
           <div className="form-row">
             <div className="form-group">
-              <label>Fecha de inicio *</label>
+              <label>{t('Fecha de inicio *')}</label>
               <input
                 type="date"
                 name="fechaInicio"
@@ -232,7 +234,7 @@ export default function ModalCompetencia({
             </div>
 
             <div className="form-group">
-              <label>Fecha de fin previsto *</label>
+              <label>{t('Fecha de fin previsto *')}</label>
               <input
                 type="date"
                 name="fechaFin"
@@ -247,7 +249,7 @@ export default function ModalCompetencia({
           </div>
 
           <div className="form-group">
-            <label>Sede *</label>
+            <label>{t('Sede *')}</label>
             <select
               name="idSede"
               value={formData.idSede}
@@ -261,7 +263,7 @@ export default function ModalCompetencia({
               }
               className={inputClass('idSede')}
             >
-              <option value="">Seleccione una sede</option>
+              <option value="">{t('Seleccione una sede')}</option>
               {sedes.map((sede) => (
                 <option key={sede.id} value={sede.id}>
                   {sede.nombre}
@@ -271,30 +273,30 @@ export default function ModalCompetencia({
             </select>
             {renderError('idSede')}
             {cargandoSedes && (
-              <span className="input-error-text">Cargando sedes...</span>
+              <span className="input-error-text">{t('Cargando sedes...')}</span>
             )}
             {errorSedes && (
               <div>
-                <span className="input-error-text">{errorSedes}</span>
+                <span className="input-error-text">{t(errorSedes)}</span>
                 <button
                   type="button"
                   className="btn-cancelar"
                   onClick={() => setIntentoSedes((prev) => prev + 1)}
                 >
-                  Reintentar
+                  {t('Reintentar')}
                 </button>
               </div>
             )}
             {!cargandoSedes && !errorSedes && sedes.length === 0 && (
               <span className="input-error-text">
-                No hay sedes disponibles.
+                {t('No hay sedes disponibles.')}
               </span>
             )}
           </div>
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
@@ -305,7 +307,7 @@ export default function ModalCompetencia({
                 cursor: isFormValid ? 'pointer' : 'not-allowed',
               }}
             >
-              Guardar
+              {t('Guardar')}
             </button>
           </div>
         </form>

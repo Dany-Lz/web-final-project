@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
-import { Search, Plus, Pencil, Trash2 } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, Building2 } from "lucide-react";
 import Swal from "sweetalert2";
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from "../utils/tema";
+import EstadoVacio from "../components/EstadoVacio";
 import { eliminarCiudad, obtenerCiudades } from "../api/ciudadApi";
 import { useAuth } from "../auth/useAuth";
 import "./ListadoAtletas.css";
 import ModalCiudad from "../components/ModalCiudad";
 import Paginacion from "../components/Paginacion";
+import { useI18n } from "../i18n/useI18n.js";
 
 const TAMANO_PAGINA = 10;
 
 export default function ListadoCiudades() {
+  const { t } = useI18n();
   const { puedeGestionar } = useAuth();
   const [ciudades, setCiudades] = useState([]);
   const [busqueda, setBusqueda] = useState("");
@@ -93,34 +97,37 @@ export default function ListadoCiudades() {
 
   const handleEliminar = async (ciudad) => {
     const result = await Swal.fire({
-      title: "¿Estás seguro?",
-      text: `Eliminarás la ciudad ${ciudad.nombre}. Esta acción no se puede deshacer.`,
+      title: t("¿Estás seguro?"),
+      text: t(
+        "Eliminarás la ciudad {nombre}. Esta acción no se puede deshacer.",
+        { nombre: ciudad.nombre },
+      ),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ea580c",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Sí, eliminar",
-      cancelButtonText: "Cancelar",
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
+      confirmButtonText: t("Sí, eliminar"),
+      cancelButtonText: t("Cancelar"),
     });
 
     if (!result.isConfirmed) return;
 
     try {
       await eliminarCiudad(ciudad.id);
-      Swal.fire("¡Eliminado!", "La ciudad ha sido borrada.", "success");
+      Swal.fire(t("¡Eliminado!"), t("La ciudad ha sido borrada."), "success");
       setRefresh((prev) => prev + 1);
     } catch (err) {
-      Swal.fire("Atención", err.message, "error");
+      Swal.fire(t("Atención"), t(err.message), "error");
     }
   };
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Gestión de Ciudades</h1>
+        <h1 className="page-title">{t("Gestión de Ciudades")}</h1>
         {puedeGestionar && (
           <button className="btn-nuevo" onClick={handleNuevo}>
-            <Plus size={20} /> Nueva Ciudad
+            <Plus size={20} /> {t("Nueva Ciudad")}
           </button>
         )}
       </div>
@@ -131,7 +138,7 @@ export default function ListadoCiudades() {
             <Search className="buscador-icono" size={20} />
             <input
               type="text"
-              placeholder="Buscar por ID, nombre o país..."
+              placeholder={t("Buscar por ID, nombre o país...")}
               className="buscador-input"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
@@ -139,20 +146,23 @@ export default function ListadoCiudades() {
           </div>
         </div>
 
-        <table className="tabla-datos">
-          <thead>
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
+            <thead>
             <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>País</th>
-              {puedeGestionar && <th className="text-center">Acciones</th>}
+              <th>{t("ID")}</th>
+              <th>{t("Nombre")}</th>
+              <th>{t("País")}</th>
+              {puedeGestionar && (
+                <th className="text-center">{t("Acciones")}</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {cargando ? (
               <tr>
                 <td colSpan="4" className="text-center" style={{ padding: "2rem" }}>
-                  Cargando ciudades...
+                  {t("Cargando ciudades...")}
                 </td>
               </tr>
             ) : error ? (
@@ -162,17 +172,19 @@ export default function ListadoCiudades() {
                   className="text-center tabla-error"
                   style={{ padding: "2rem" }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : ciudades.length === 0 ? (
-              <tr>
-                <td colSpan="4" className="text-center" style={{ padding: "2rem" }}>
-                  {totalElements === 0
+              <EstadoVacio
+                colSpan={4}
+                icono={Building2}
+                mensaje={
+                  totalElements === 0
                     ? "No se encontraron ciudades."
-                    : "No hay ciudades en esta página."}
-                </td>
-              </tr>
+                    : "No hay ciudades en esta página."
+                }
+              />
             ) : (
               ciudades.map((ciudad) => (
                 <tr key={ciudad.id}>
@@ -184,14 +196,14 @@ export default function ListadoCiudades() {
                       <div className="acciones">
                         <button
                           className="btn-accion btn-editar"
-                          title="Editar"
+                          title={t("Editar")}
                           onClick={() => handleEditar(ciudad)}
                         >
                           <Pencil size={18} />
                         </button>
                         <button
                           className="btn-accion btn-eliminar"
-                          title="Eliminar"
+                          title={t("Eliminar")}
                           onClick={() => handleEliminar(ciudad)}
                         >
                           <Trash2 size={18} />
@@ -203,7 +215,8 @@ export default function ListadoCiudades() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
 
         <Paginacion
           page={page}

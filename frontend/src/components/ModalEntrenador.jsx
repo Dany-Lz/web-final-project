@@ -11,6 +11,7 @@ import {
   validarCampo,
   validarFormulario,
 } from '../utils/validacionesEntrenador';
+import { useI18n } from '../i18n/useI18n.js';
 
 const MENSAJE_CI_EXISTENTE = 'Ya existe un entrenador con este CI.';
 const MENSAJE_ERROR_SERVIDOR = 'Ocurrió un error inesperado en el servidor.';
@@ -36,6 +37,7 @@ export default function ModalEntrenador({
   entrenadorEditar,
   onGuardado,
 }) {
+  const { t } = useI18n();
   const esEdicion = Boolean(entrenadorEditar);
 
   const [formData, setFormData] = useState(() =>
@@ -141,8 +143,8 @@ export default function ModalEntrenador({
       );
       setTouched(allTouched);
       return Swal.fire(
-        'Atención',
-        'Por favor, corrija los errores en rojo antes de guardar.',
+        t('Atención'),
+        t('Por favor, corrija los errores en rojo antes de guardar.'),
         'warning',
       );
     }
@@ -158,8 +160,8 @@ export default function ModalEntrenador({
     try {
       await guardarEntrenador(payload, esEdicion);
       Swal.fire(
-        '¡Éxito!',
-        `Entrenador ${esEdicion ? 'actualizado' : 'creado'} correctamente.`,
+        t('¡Éxito!'),
+        t(`Entrenador ${esEdicion ? 'actualizado' : 'creado'} correctamente.`),
         'success',
       );
       onGuardado?.();
@@ -167,14 +169,14 @@ export default function ModalEntrenador({
     } catch (error) {
       const mensaje = error?.message || MENSAJE_ERROR_SERVIDOR;
       if (ubicarErrorServidor(mensaje)) return;
-      Swal.fire('Error del Servidor', mensaje, 'error');
+      Swal.fire(t('Error del Servidor'), t(mensaje), 'error');
     }
   };
 
   const renderError = (fieldName) => {
     const error = getFieldError(fieldName, formData[fieldName]);
     if (touched[fieldName] && error) {
-      return <span className="input-error-text">{error}</span>;
+      return <span className="input-error-text">{t(error)}</span>;
     }
     return null;
   };
@@ -188,7 +190,7 @@ export default function ModalEntrenador({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{esEdicion ? 'Editar Entrenador' : 'Nuevo Entrenador'}</h2>
+          <h2>{t(esEdicion ? 'Editar Entrenador' : 'Nuevo Entrenador')}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -196,7 +198,7 @@ export default function ModalEntrenador({
 
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <div className="form-group">
-            <label>CI *</label>
+            <label>{t('CI *')}</label>
             <input
               type="text"
               name="ci"
@@ -208,13 +210,13 @@ export default function ModalEntrenador({
             />
             {renderError('ci')}
             {!esEdicion && verificandoCi && (
-              <span className="input-error-text">Verificando CI...</span>
+              <span className="input-error-text">{t('Verificando CI...')}</span>
             )}
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label>Nombre *</label>
+              <label>{t('Nombre *')}</label>
               <input
                 type="text"
                 name="nombre"
@@ -227,7 +229,7 @@ export default function ModalEntrenador({
             </div>
 
             <div className="form-group">
-              <label>Apellidos *</label>
+              <label>{t('Apellidos *')}</label>
               <input
                 type="text"
                 name="apellidos"
@@ -241,7 +243,7 @@ export default function ModalEntrenador({
           </div>
 
           <div className="form-group">
-            <label>Dirección</label>
+            <label>{t('Dirección')}</label>
             <input
               type="text"
               name="direccion"
@@ -255,7 +257,7 @@ export default function ModalEntrenador({
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
@@ -266,7 +268,7 @@ export default function ModalEntrenador({
                 cursor: isFormValid ? 'pointer' : 'not-allowed',
               }}
             >
-              Guardar
+              {t('Guardar')}
             </button>
           </div>
         </form>

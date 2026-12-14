@@ -18,6 +18,7 @@ import {
   validarFormulario,
 } from '../utils/validacionesInscripcion';
 import SelectorBuscable from './SelectorBuscable';
+import { useI18n } from '../i18n/useI18n.js';
 
 const MENSAJE_ATLETAS = 'No se pudieron cargar los atletas.';
 const MENSAJE_COMPETENCIAS = 'No se pudieron cargar las competencias.';
@@ -66,6 +67,7 @@ export default function ModalInscripcion({
   inscripcionEditar,
   onGuardado,
 }) {
+  const { t } = useI18n();
   const esEdicion = Boolean(inscripcionEditar);
 
   const [formData, setFormData] = useState(() =>
@@ -290,8 +292,8 @@ export default function ModalInscripcion({
         ),
       );
       return Swal.fire(
-        'Atención',
-        'Por favor, corrija los errores en rojo antes de guardar.',
+        t('Atención'),
+        t('Por favor, corrija los errores en rojo antes de guardar.'),
         'warning',
       );
     }
@@ -310,8 +312,8 @@ export default function ModalInscripcion({
     try {
       await guardarInscripcion(payload, esEdicion);
       await Swal.fire(
-        '¡Éxito!',
-        `Inscripción ${esEdicion ? 'actualizada' : 'creada'} correctamente.`,
+        t('¡Éxito!'),
+        t(`Inscripción ${esEdicion ? 'actualizada' : 'creada'} correctamente.`),
         'success',
       );
       onGuardado?.();
@@ -320,7 +322,7 @@ export default function ModalInscripcion({
       const mensaje =
         error?.message || 'Ocurrió un error inesperado en el servidor.';
       if (ubicarErrorServidor(mensaje)) return;
-      await Swal.fire('Error del Servidor', mensaje, 'error');
+      await Swal.fire(t('Error del Servidor'), t(mensaje), 'error');
     } finally {
       setGuardando(false);
     }
@@ -329,7 +331,7 @@ export default function ModalInscripcion({
   const renderError = (fieldName) => {
     const error = getFieldError(fieldName, formData[fieldName]);
     if (touched[fieldName] && error) {
-      return <span className="input-error-text">{error}</span>;
+      return <span className="input-error-text">{t(error)}</span>;
     }
     return null;
   };
@@ -343,7 +345,7 @@ export default function ModalInscripcion({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{esEdicion ? 'Editar Inscripción' : 'Nueva Inscripción'}</h2>
+          <h2>{t(esEdicion ? 'Editar Inscripción' : 'Nueva Inscripción')}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -352,12 +354,12 @@ export default function ModalInscripcion({
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           {esEdicion && (
             <p className="modal-info">
-              El atleta y la competencia no se pueden modificar.
+              {t('El atleta y la competencia no se pueden modificar.')}
             </p>
           )}
 
           <div className="form-group">
-            <label htmlFor="inscripcion-atleta">Atleta *</label>
+            <label htmlFor="inscripcion-atleta">{t('Atleta *')}</label>
             {esEdicion ? (
               <input
                 id="inscripcion-atleta"
@@ -369,17 +371,17 @@ export default function ModalInscripcion({
             ) : (
               <SelectorBuscable
                 id="inscripcion-atleta"
-                ariaLabel="Buscar atleta"
-                placeholder="Buscar atleta por nombre, apellidos o CI..."
+                ariaLabel={t('Buscar atleta')}
+                placeholder={t('Buscar atleta por nombre, apellidos o CI...')}
                 buscar={buscarAtletas}
                 obtenerClave={(atleta) => atleta.numId}
                 obtenerEtiqueta={(atleta) =>
                   `${nombreCompleto(atleta)} — ${atleta.numId}`
                 }
-                mensajeCargando="Cargando atletas..."
-                mensajeError={MENSAJE_ATLETAS}
-                mensajeVacio="No hay atletas disponibles."
-                mensajeSinResultados="No se encontraron atletas."
+                mensajeCargando={t('Cargando atletas...')}
+                mensajeError={t(MENSAJE_ATLETAS)}
+                mensajeVacio={t('No hay atletas disponibles.')}
+                mensajeSinResultados={t('No se encontraron atletas.')}
                 onSeleccion={handleSeleccionAtleta}
                 onBlur={() =>
                   setTouched((prev) => ({ ...prev, idAtleta: true }))
@@ -391,20 +393,22 @@ export default function ModalInscripcion({
           </div>
 
           <div className="form-group">
-            <label htmlFor="inscripcion-competencia">Competencia *</label>
+            <label htmlFor="inscripcion-competencia">
+              {t('Competencia *')}
+            </label>
             {esEdicion ? (
               <input
                 id="inscripcion-competencia"
                 type="text"
                 name="idComp"
-                value={`${inscripcionEditar?.nombreComp ?? ''} (${estadoComp})`}
+                value={`${inscripcionEditar?.nombreComp ?? ''} (${t(estadoComp)})`}
                 disabled
               />
             ) : (
               <SelectorBuscable
                 id="inscripcion-competencia"
-                ariaLabel="Buscar competencia"
-                placeholder="Buscar competencia programada..."
+                ariaLabel={t('Buscar competencia')}
+                placeholder={t('Buscar competencia programada...')}
                 buscar={buscarCompetencias}
                 obtenerClave={(competencia) => competencia.id}
                 obtenerEtiqueta={(competencia) =>
@@ -412,10 +416,12 @@ export default function ModalInscripcion({
                     competencia.fechaInicio,
                   )} – ${formatFecha(competencia.fechaFin)})`
                 }
-                mensajeCargando="Cargando competencias..."
-                mensajeError={MENSAJE_COMPETENCIAS}
-                mensajeVacio="No hay competencias programadas."
-                mensajeSinResultados="No se encontraron competencias programadas."
+                mensajeCargando={t('Cargando competencias...')}
+                mensajeError={t(MENSAJE_COMPETENCIAS)}
+                mensajeVacio={t('No hay competencias programadas.')}
+                mensajeSinResultados={t(
+                  'No se encontraron competencias programadas.',
+                )}
                 onSeleccion={handleSeleccionCompetencia}
                 onBlur={() =>
                   setTouched((prev) => ({ ...prev, idComp: true }))
@@ -426,18 +432,20 @@ export default function ModalInscripcion({
             {renderError('idComp')}
             {esEdicion && cargandoCompetencias && (
               <span className="input-error-text">
-                Cargando competencias...
+                {t('Cargando competencias...')}
               </span>
             )}
             {esEdicion && errorCompetencias && (
               <div>
-                <span className="input-error-text">{errorCompetencias}</span>
+                <span className="input-error-text">
+                  {t(errorCompetencias)}
+                </span>
                 <button
                   type="button"
                   className="btn-cancelar"
                   onClick={() => setIntentoCompetencias((prev) => prev + 1)}
                 >
-                  Reintentar
+                  {t('Reintentar')}
                 </button>
               </div>
             )}
@@ -446,7 +454,7 @@ export default function ModalInscripcion({
           <div className="form-row">
             <div className="form-group">
               <label htmlFor="inscripcion-fecha-inicio">
-                Fecha de inicio *
+                {t('Fecha de inicio *')}
               </label>
               <input
                 id="inscripcion-fecha-inicio"
@@ -464,7 +472,9 @@ export default function ModalInscripcion({
             </div>
 
             <div className="form-group">
-              <label htmlFor="inscripcion-fecha-fin">Fecha de fin real</label>
+              <label htmlFor="inscripcion-fecha-fin">
+                {t('Fecha de fin real')}
+              </label>
               <input
                 id="inscripcion-fecha-fin"
                 type="date"
@@ -483,13 +493,15 @@ export default function ModalInscripcion({
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="inscripcion-resultado">Resultado *</label>
+              <label htmlFor="inscripcion-resultado">
+                {t('Resultado *')}
+              </label>
               {resultadoBloqueado ? (
                 <input
                   id="inscripcion-resultado"
                   type="text"
                   name="resultado"
-                  value={formData.resultado}
+                  value={t(formData.resultado)}
                   disabled
                 />
               ) : (
@@ -503,7 +515,7 @@ export default function ModalInscripcion({
                 >
                   {opcionesResultado.map((valor) => (
                     <option key={valor} value={valor}>
-                      {valor}
+                      {t(valor)}
                     </option>
                   ))}
                 </select>
@@ -512,7 +524,7 @@ export default function ModalInscripcion({
             </div>
 
             <div className="form-group">
-              <label htmlFor="inscripcion-medallas">Medallas *</label>
+              <label htmlFor="inscripcion-medallas">{t('Medallas *')}</label>
               <input
                 id="inscripcion-medallas"
                 type="number"
@@ -532,13 +544,17 @@ export default function ModalInscripcion({
           {resultadoBloqueado && (
             <span className="modal-ayuda">
               {esEdicion
-                ? 'Resultado y medallas se habilitan después de iniciada la competencia.'
-                : 'Resultado y medallas se registran al finalizar la competencia.'}
+                ? t(
+                    'Resultado y medallas se habilitan después de iniciada la competencia.',
+                  )
+                : t(
+                    'Resultado y medallas se registran al finalizar la competencia.',
+                  )}
             </span>
           )}
 
           <div className="form-group">
-            <label htmlFor="inscripcion-entrenador">Entrenador</label>
+            <label htmlFor="inscripcion-entrenador">{t('Entrenador')}</label>
             <select
               id="inscripcion-entrenador"
               name="ciEntrenador"
@@ -551,7 +567,7 @@ export default function ModalInscripcion({
               }
               className={inputClass('ciEntrenador')}
             >
-              <option value="">Sin entrenador</option>
+              <option value="">{t('Sin entrenador')}</option>
               {entrenadores.map((entrenador) => (
                 <option key={entrenador.ci} value={entrenador.ci}>
                   {nombreCompleto(entrenador)} — {entrenador.ci}
@@ -561,18 +577,20 @@ export default function ModalInscripcion({
             {renderError('ciEntrenador')}
             {cargandoEntrenadores && (
               <span className="input-error-text">
-                Cargando entrenadores...
+                {t('Cargando entrenadores...')}
               </span>
             )}
             {errorEntrenadores && (
               <div>
-                <span className="input-error-text">{errorEntrenadores}</span>
+                <span className="input-error-text">
+                  {t(errorEntrenadores)}
+                </span>
                 <button
                   type="button"
                   className="btn-cancelar"
                   onClick={() => setIntentoEntrenadores((prev) => prev + 1)}
                 >
-                  Reintentar
+                  {t('Reintentar')}
                 </button>
               </div>
             )}
@@ -580,14 +598,14 @@ export default function ModalInscripcion({
               !errorEntrenadores &&
               entrenadores.length === 0 && (
                 <span className="input-error-text">
-                  No hay entrenadores disponibles.
+                  {t('No hay entrenadores disponibles.')}
                 </span>
               )}
           </div>
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
@@ -598,7 +616,7 @@ export default function ModalInscripcion({
                 cursor: isFormValid ? 'pointer' : 'not-allowed',
               }}
             >
-              Guardar
+              {t('Guardar')}
             </button>
           </div>
         </form>

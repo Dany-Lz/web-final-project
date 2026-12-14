@@ -4,6 +4,8 @@ import com.danilocs.web_final_project.dto.UsuarioResponseDTO;
 import com.danilocs.web_final_project.exceptions.ConflictoUsuarioException;
 import com.danilocs.web_final_project.exceptions.RecursoNoEncontradoException;
 import com.danilocs.web_final_project.model.Rol;
+import com.danilocs.web_final_project.service.CorreoService;
+import com.danilocs.web_final_project.service.ResultadoCorreo;
 import com.danilocs.web_final_project.service.UsuarioService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -38,6 +41,9 @@ class UsuarioControllerTest {
 
     @MockitoBean
     private UsuarioService usuarioService;
+
+    @MockitoBean
+    private CorreoService correoService;
 
     private Authentication autenticacion(String nombre) {
         return new UsernamePasswordAuthenticationToken(nombre, null, List.of());
@@ -66,6 +72,7 @@ class UsuarioControllerTest {
     @Test
     void crearCuentaValidaResponde201() throws Exception {
         when(usuarioService.crear(any())).thenReturn(respuesta("ana", Rol.ORGANIZADOR, true));
+        when(correoService.avisarAlta(any())).thenReturn(ResultadoCorreo.ENVIADO);
 
         mockMvc.perform(post("/api/usuarios")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -82,6 +89,28 @@ class UsuarioControllerTest {
                 .andExpect(jsonPath("$.rol").value("ORGANIZADOR"))
                 .andExpect(jsonPath("$.activo").value(true))
                 .andExpect(jsonPath("$.claveHash").doesNotExist());
+
+        verify(correoService).avisarAlta(any());
+    }
+
+    @Test
+    void crearCuentaMarcaAvisoNoConfirmadoSiElCorreoFalla() throws Exception {
+        when(usuarioService.crear(any())).thenReturn(respuesta("ana", Rol.ORGANIZADOR, true));
+        when(correoService.avisarAlta(any())).thenReturn(ResultadoCorreo.NO_CONFIRMADO);
+
+        mockMvc.perform(post("/api/usuarios")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "usuario":"ana",
+                                  "correo":"ana@example.com",
+                                  "clave":"clave1234",
+                                  "rol":"ORGANIZADOR"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(header().string(
+                        CorreoAvisoHttp.HEADER, CorreoAvisoHttp.NO_CONFIRMADO));
     }
 
     @Test
@@ -188,6 +217,10 @@ class UsuarioControllerTest {
 
     @Test
     void resetearClaveResponde204() throws Exception {
+        UsuarioResponseDTO cuenta = respuesta("ana", Rol.CONSULTOR, true);
+        when(usuarioService.resetearClave(3L, "nuevaClave1")).thenReturn(cuenta);
+        when(correoService.avisarReseteo(cuenta)).thenReturn(ResultadoCorreo.ENVIADO);
+
         mockMvc.perform(post("/api/usuarios/3/reset-clave")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -196,6 +229,39 @@ class UsuarioControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(usuarioService).resetearClave(3L, "nuevaClave1");
+        verify(correoService).avisarReseteo(cuenta);
+    }
+
+    @Test
+    void resetearClaveDeCuentaInactivaTambienNotifica() throws Exception {
+        UsuarioResponseDTO inactiva = respuesta("inactivo", Rol.CONSULTOR, false);
+        when(usuarioService.resetearClave(6L, "nuevaClave1")).thenReturn(inactiva);
+        when(correoService.avisarReseteo(inactiva)).thenReturn(ResultadoCorreo.ENVIADO);
+
+        mockMvc.perform(post("/api/usuarios/6/reset-clave")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"claveNueva":"nuevaClave1"}
+                                """))
+                .andExpect(status().isNoContent());
+
+        verify(correoService).avisarReseteo(inactiva);
+    }
+
+    @Test
+    void resetearClaveMarcaAvisoNoConfirmadoSiElCorreoFalla() throws Exception {
+        UsuarioResponseDTO cuenta = respuesta("ana", Rol.CONSULTOR, true);
+        when(usuarioService.resetearClave(3L, "nuevaClave1")).thenReturn(cuenta);
+        when(correoService.avisarReseteo(cuenta)).thenReturn(ResultadoCorreo.NO_CONFIRMADO);
+
+        mockMvc.perform(post("/api/usuarios/3/reset-clave")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"claveNueva":"nuevaClave1"}
+                                """))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string(
+                        CorreoAvisoHttp.HEADER, CorreoAvisoHttp.NO_CONFIRMADO));
     }
 
     @Test

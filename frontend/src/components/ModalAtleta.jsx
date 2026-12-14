@@ -9,6 +9,7 @@ import {
   validarCampo,
   validarFormulario,
 } from "../utils/validacionesAtleta";
+import { useI18n } from "../i18n/useI18n.js";
 
 const MENSAJE_ID_EXISTENTE = "Ya existe un atleta con este ID.";
 
@@ -30,6 +31,7 @@ export default function ModalAtleta({
   paises,
   onGuardado,
 }) {
+  const { t } = useI18n();
   const esEdicion = Boolean(atletaEditar);
 
   // 1. Estado del formulario
@@ -109,8 +111,8 @@ export default function ModalAtleta({
       );
       setTouched(allTouched);
       return Swal.fire(
-        "Atención",
-        "Por favor, corrija los errores en rojo antes de guardar.",
+        t("Atención"),
+        t("Por favor, corrija los errores en rojo antes de guardar."),
         "warning",
       );
     }
@@ -130,15 +132,15 @@ export default function ModalAtleta({
     try {
       await guardarAtleta(payload, esEdicion);
       Swal.fire(
-        "¡Éxito!",
-        `Atleta ${esEdicion ? "actualizado" : "creado"} correctamente.`,
+        t("¡Éxito!"),
+        t(`Atleta ${esEdicion ? "actualizado" : "creado"} correctamente.`),
         "success",
       );
       onGuardado();
       onClose();
     } catch (error) {
       // El servidor es la autoridad: mostramos su mensaje sin cerrar el modal.
-      Swal.fire("Error del Servidor", error.message, "error");
+      Swal.fire(t("Error del Servidor"), t(error.message), "error");
     }
   };
 
@@ -147,7 +149,7 @@ export default function ModalAtleta({
     const error = getFieldError(fieldName, formData[fieldName]);
     const mostrar = touched[fieldName];
     if (mostrar && error) {
-      return <span className="input-error-text">{error}</span>;
+      return <span className="input-error-text">{t(error)}</span>;
     }
     return null;
   };
@@ -163,7 +165,7 @@ export default function ModalAtleta({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{esEdicion ? "Editar Atleta" : "Nuevo Atleta"}</h2>
+          <h2>{t(esEdicion ? "Editar Atleta" : "Nuevo Atleta")}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -172,7 +174,7 @@ export default function ModalAtleta({
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           {/* ID */}
           <div className="form-group">
-            <label>ID / Cédula *</label>
+            <label>{t("ID / Cédula *")}</label>
             <input
               type="text"
               name="numId"
@@ -188,7 +190,7 @@ export default function ModalAtleta({
           <div className="form-row">
             {/* Nombre */}
             <div className="form-group">
-              <label>Nombre *</label>
+              <label>{t("Nombre *")}</label>
               <input
                 type="text"
                 name="nombre"
@@ -202,7 +204,7 @@ export default function ModalAtleta({
 
             {/* Apellidos */}
             <div className="form-group">
-              <label>Apellidos *</label>
+              <label>{t("Apellidos *")}</label>
               <input
                 type="text"
                 name="apellidos"
@@ -218,7 +220,7 @@ export default function ModalAtleta({
           <div className="form-row">
             {/* Fecha de Nacimiento */}
             <div className="form-group">
-              <label>Fecha de Nacimiento *</label>
+              <label>{t("Fecha de Nacimiento *")}</label>
               <input
                 type="date"
                 name="fechaNacimiento"
@@ -232,7 +234,7 @@ export default function ModalAtleta({
 
             {/* Sexo */}
             <div className="form-group">
-              <label>Sexo *</label>
+              <label>{t("Sexo *")}</label>
               <select
                 name="sexo"
                 value={formData.sexo}
@@ -240,10 +242,10 @@ export default function ModalAtleta({
                 onBlur={handleBlur}
                 className={inputClass("sexo")}
               >
-                <option value="">Seleccione sexo</option>
+                <option value="">{t("Seleccione sexo")}</option>
                 {SEXOS.map((sexo) => (
                   <option key={sexo} value={sexo}>
-                    {sexo === "M" ? "Masculino" : "Femenino"}
+                    {t(sexo === "M" ? "Masculino" : "Femenino")}
                   </option>
                 ))}
               </select>
@@ -253,7 +255,7 @@ export default function ModalAtleta({
 
           {/* Contacto */}
           <div className="form-group">
-            <label>Contacto *</label>
+            <label>{t("Contacto *")}</label>
             <input
               type="text"
               name="contacto"
@@ -268,7 +270,7 @@ export default function ModalAtleta({
           <div className="form-row">
             {/* Categoría */}
             <div className="form-group">
-              <label>Categoría *</label>
+              <label>{t("Categoría *")}</label>
               <select
                 name="categoria"
                 value={formData.categoria}
@@ -276,7 +278,7 @@ export default function ModalAtleta({
                 onBlur={handleBlur}
                 className={inputClass("categoria")}
               >
-                <option value="">Seleccione categoría</option>
+                <option value="">{t("Seleccione categoría")}</option>
                 {CATEGORIAS.map((categoria) => (
                   <option key={categoria} value={categoria}>
                     {categoria}
@@ -288,7 +290,7 @@ export default function ModalAtleta({
 
             {/* País */}
             <div className="form-group">
-              <label>País *</label>
+              <label>{t("País *")}</label>
               <select
                 name="idPais"
                 value={formData.idPais}
@@ -296,7 +298,7 @@ export default function ModalAtleta({
                 onBlur={handleBlur}
                 className={inputClass("idPais")}
               >
-                <option value="">Seleccione un país</option>
+                <option value="">{t("Seleccione un país")}</option>
                 {paises.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.nombre}
@@ -309,7 +311,7 @@ export default function ModalAtleta({
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t("Cancelar")}
             </button>
             {/* BOTÓN DESHABILITADO SI HAY ERRORES */}
             <button
@@ -321,7 +323,7 @@ export default function ModalAtleta({
                 cursor: isFormValid ? "pointer" : "not-allowed",
               }}
             >
-              Guardar
+              {t("Guardar")}
             </button>
           </div>
         </form>

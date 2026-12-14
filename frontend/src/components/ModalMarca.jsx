@@ -9,6 +9,7 @@ import {
   validarCampo,
   validarFormulario,
 } from '../utils/validacionesMarca';
+import { useI18n } from '../i18n/useI18n.js';
 
 const MENSAJE_TIPOS = 'No se pudieron cargar los tipos de prueba.';
 const MENSAJE_COMPETENCIAS = 'No se pudieron cargar las competencias.';
@@ -59,6 +60,7 @@ export default function ModalMarca({
   marcaEditar,
   onGuardado,
 }) {
+  const { t } = useI18n();
   const esEdicion = Boolean(marcaEditar);
   const idCompFijo = marcaEditar?.idComp ?? inscripcion?.idComp ?? '';
   const idAtletaFijo = marcaEditar?.idAtleta ?? inscripcion?.idAtleta ?? '';
@@ -236,8 +238,8 @@ export default function ModalMarca({
         ),
       );
       return Swal.fire(
-        'Atención',
-        'Por favor, corrija los errores en rojo antes de guardar.',
+        t('Atención'),
+        t('Por favor, corrija los errores en rojo antes de guardar.'),
         'warning',
       );
     }
@@ -254,8 +256,8 @@ export default function ModalMarca({
     try {
       await guardarMarca(normalizado, esEdicion);
       await Swal.fire(
-        '¡Éxito!',
-        `Marca ${esEdicion ? 'actualizada' : 'creada'} correctamente.`,
+        t('¡Éxito!'),
+        t(`Marca ${esEdicion ? 'actualizada' : 'creada'} correctamente.`),
         'success',
       );
       onGuardado?.();
@@ -263,7 +265,7 @@ export default function ModalMarca({
     } catch (error) {
       const mensaje = error?.message || MENSAJE_INESPERADO;
       if (ubicarErrorServidor(mensaje)) return;
-      await Swal.fire('Error del Servidor', mensaje, 'error');
+      await Swal.fire(t('Error del Servidor'), t(mensaje), 'error');
     } finally {
       setGuardando(false);
     }
@@ -272,7 +274,7 @@ export default function ModalMarca({
   const renderError = (fieldName) => {
     const error = getFieldError(fieldName, formData[fieldName]);
     if (touched[fieldName] && error) {
-      return <span className="input-error-text">{error}</span>;
+      return <span className="input-error-text">{t(error)}</span>;
     }
     return null;
   };
@@ -291,7 +293,7 @@ export default function ModalMarca({
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>{esEdicion ? 'Editar Marca' : 'Nueva Marca'}</h2>
+          <h2>{t(esEdicion ? 'Editar Marca' : 'Nueva Marca')}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -299,7 +301,7 @@ export default function ModalMarca({
 
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <div className="form-group">
-            <label htmlFor="marca-atleta">Atleta</label>
+            <label htmlFor="marca-atleta">{t('Atleta')}</label>
             <input
               id="marca-atleta"
               type="text"
@@ -309,34 +311,36 @@ export default function ModalMarca({
           </div>
 
           <div className="form-group">
-            <label htmlFor="marca-competencia">Competencia</label>
+            <label htmlFor="marca-competencia">{t('Competencia')}</label>
             <input
               id="marca-competencia"
               type="text"
-              value={`${nombreComp} (${estadoComp})`}
+              value={`${nombreComp} (${t(estadoComp)})`}
               disabled
             />
             {cargandoCompetencia && (
               <span className="input-error-text">
-                Cargando competencias...
+                {t('Cargando competencias...')}
               </span>
             )}
             {errorCompetencia && (
               <div>
-                <span className="input-error-text">{errorCompetencia}</span>
+                <span className="input-error-text">
+                  {t(errorCompetencia)}
+                </span>
                 <button
                   type="button"
                   className="btn-cancelar"
                   onClick={() => setIntentoCompetencia((prev) => prev + 1)}
                 >
-                  Reintentar
+                  {t('Reintentar')}
                 </button>
               </div>
             )}
           </div>
 
           <div className="form-group">
-            <label htmlFor="marca-tipo">Tipo de prueba *</label>
+            <label htmlFor="marca-tipo">{t('Tipo de prueba *')}</label>
             {esEdicion ? (
               <input
                 id="marca-tipo"
@@ -356,7 +360,7 @@ export default function ModalMarca({
                 }
                 className={errorTipoVisible ? 'input-with-error' : ''}
               >
-                <option value="">Seleccione un tipo de prueba</option>
+                <option value="">{t('Seleccione un tipo de prueba')}</option>
                 {tipos.map((tipo) => (
                   <option key={tipo.idTipoPrueba} value={tipo.idTipoPrueba}>
                     {tipo.nombre} ({tipo.unidadMedida})
@@ -365,22 +369,22 @@ export default function ModalMarca({
               </select>
             )}
             {errorTipoVisible && (
-              <span className="input-error-text">{errorTipoVisible}</span>
+              <span className="input-error-text">{t(errorTipoVisible)}</span>
             )}
             {!esEdicion && cargandoTipos && (
               <span className="input-error-text">
-                Cargando tipos de prueba...
+                {t('Cargando tipos de prueba...')}
               </span>
             )}
             {!esEdicion && errorTipos && (
               <div>
-                <span className="input-error-text">{errorTipos}</span>
+                <span className="input-error-text">{t(errorTipos)}</span>
                 <button
                   type="button"
                   className="btn-cancelar"
                   onClick={() => setIntentoTipos((prev) => prev + 1)}
                 >
-                  Reintentar
+                  {t('Reintentar')}
                 </button>
               </div>
             )}
@@ -389,20 +393,20 @@ export default function ModalMarca({
               !errorTipos &&
               tipos.length === 0 && (
                 <span className="input-error-text">
-                  No hay tipos de prueba disponibles.
+                  {t('No hay tipos de prueba disponibles.')}
                 </span>
               )}
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="marca-valor">Valor *</label>
+              <label htmlFor="marca-valor">{t('Valor *')}</label>
               <input
                 id="marca-valor"
                 type="text"
                 inputMode="decimal"
                 name="valorMarca"
-                placeholder="Ej: 12,50"
+                placeholder={t('Ej: 12,50')}
                 value={formData.valorMarca}
                 onChange={handleChange}
                 onBlur={handleBlur}
@@ -411,13 +415,13 @@ export default function ModalMarca({
               {renderError('valorMarca')}
               {unidadSeleccionada && (
                 <span className="modal-ayuda">
-                  Unidad: {unidadSeleccionada}
+                  {t('Unidad: {unidad}', { unidad: unidadSeleccionada })}
                 </span>
               )}
             </div>
 
             <div className="form-group">
-              <label htmlFor="marca-puesto">Puesto *</label>
+              <label htmlFor="marca-puesto">{t('Puesto *')}</label>
               <input
                 id="marca-puesto"
                 type="number"
@@ -435,7 +439,7 @@ export default function ModalMarca({
           </div>
 
           <div className="form-group">
-            <label htmlFor="marca-fecha">Fecha de registro</label>
+            <label htmlFor="marca-fecha">{t('Fecha de registro')}</label>
             <input
               id="marca-fecha"
               type="date"
@@ -452,7 +456,7 @@ export default function ModalMarca({
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
@@ -463,7 +467,7 @@ export default function ModalMarca({
                 cursor: isFormValid ? 'pointer' : 'not-allowed',
               }}
             >
-              Guardar
+              {t('Guardar')}
             </button>
           </div>
         </form>

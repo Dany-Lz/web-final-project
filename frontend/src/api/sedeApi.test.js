@@ -188,7 +188,9 @@ describe('obtenerTodasLasSedes', () => {
       })
       .mockRejectedValueOnce(new Error('Failed to fetch'));
 
-    await expect(obtenerTodasLasSedes()).rejects.toThrow('Failed to fetch');
+    await expect(obtenerTodasLasSedes()).rejects.toThrow(
+      'No se pudo conectar con el servidor.',
+    );
   });
 });
 
@@ -268,7 +270,7 @@ describe('consultarExistenciaSede', () => {
     fetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
     await expect(consultarExistenciaSede('EST')).rejects.toThrow(
-      'Failed to fetch',
+      'No se pudo conectar con el servidor.',
     );
   });
 });

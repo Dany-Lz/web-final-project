@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
-import { Search, Plus, Pencil, Trash2 } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, Globe } from "lucide-react";
 import Swal from "sweetalert2";
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from "../utils/tema";
+import EstadoVacio from "../components/EstadoVacio";
 import { eliminarPais, obtenerPaises } from "../api/paisApi";
 import { useAuth } from "../auth/useAuth";
 import { normalizarTexto } from "../utils/textUtils";
 import "./ListadoAtletas.css";
 import ModalPais from "../components/ModalPais";
+import { useI18n } from "../i18n/useI18n.js";
 
 export default function ListadoPaises() {
+  const { t } = useI18n();
   const { puedeGestionar } = useAuth();
   const [paises, setPaises] = useState([]);
   const [busqueda, setBusqueda] = useState("");
@@ -80,34 +84,37 @@ export default function ListadoPaises() {
 
   const handleEliminar = async (pais) => {
     const result = await Swal.fire({
-      title: "¿Estás seguro?",
-      text: `Eliminarás el país ${pais.nombre}. Esta acción no se puede deshacer.`,
+      title: t("¿Estás seguro?"),
+      text: t(
+        "Eliminarás el país {nombre}. Esta acción no se puede deshacer.",
+        { nombre: pais.nombre },
+      ),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ea580c",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Sí, eliminar",
-      cancelButtonText: "Cancelar",
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
+      confirmButtonText: t("Sí, eliminar"),
+      cancelButtonText: t("Cancelar"),
     });
 
     if (!result.isConfirmed) return;
 
     try {
       await eliminarPais(pais.id);
-      Swal.fire("¡Eliminado!", "El país ha sido borrado.", "success");
+      Swal.fire(t("¡Eliminado!"), t("El país ha sido borrado."), "success");
       setRefresh((prev) => prev + 1);
     } catch (err) {
-      Swal.fire("Atención", err.message, "error");
+      Swal.fire(t("Atención"), t(err.message), "error");
     }
   };
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Gestión de Países</h1>
+        <h1 className="page-title">{t("Gestión de Países")}</h1>
         {puedeGestionar && (
           <button className="btn-nuevo" onClick={handleNuevo}>
-            <Plus size={20} /> Nuevo País
+            <Plus size={20} /> {t("Nuevo País")}
           </button>
         )}
       </div>
@@ -118,7 +125,7 @@ export default function ListadoPaises() {
             <Search className="buscador-icono" size={20} />
             <input
               type="text"
-              placeholder="Buscar por ID o nombre..."
+              placeholder={t("Buscar por ID o nombre...")}
               className="buscador-input"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
@@ -126,19 +133,22 @@ export default function ListadoPaises() {
           </div>
         </div>
 
-        <table className="tabla-datos">
-          <thead>
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
+            <thead>
             <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              {puedeGestionar && <th className="text-center">Acciones</th>}
+              <th>{t("ID")}</th>
+              <th>{t("Nombre")}</th>
+              {puedeGestionar && (
+                <th className="text-center">{t("Acciones")}</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {cargando ? (
               <tr>
                 <td colSpan="3" className="text-center" style={{ padding: "2rem" }}>
-                  Cargando países...
+                  {t("Cargando países...")}
                 </td>
               </tr>
             ) : error ? (
@@ -148,17 +158,19 @@ export default function ListadoPaises() {
                   className="text-center tabla-error"
                   style={{ padding: "2rem" }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : paisesFiltrados.length === 0 ? (
-              <tr>
-                <td colSpan="3" className="text-center" style={{ padding: "2rem" }}>
-                  {paises.length === 0
+              <EstadoVacio
+                colSpan={3}
+                icono={Globe}
+                mensaje={
+                  paises.length === 0
                     ? "No hay países registrados."
-                    : "No se encontraron países con ese criterio."}
-                </td>
-              </tr>
+                    : "No se encontraron países con ese criterio."
+                }
+              />
             ) : (
               paisesFiltrados.map((pais) => (
                 <tr key={pais.id}>
@@ -169,14 +181,14 @@ export default function ListadoPaises() {
                       <div className="acciones">
                         <button
                           className="btn-accion btn-editar"
-                          title="Editar"
+                          title={t("Editar")}
                           onClick={() => handleEditar(pais)}
                         >
                           <Pencil size={18} />
                         </button>
                         <button
                           className="btn-accion btn-eliminar"
-                          title="Eliminar"
+                          title={t("Eliminar")}
                           onClick={() => handleEliminar(pais)}
                         >
                           <Trash2 size={18} />
@@ -188,7 +200,8 @@ export default function ListadoPaises() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
 
       <ModalPais

@@ -5,6 +5,7 @@ import com.danilocs.web_final_project.model.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,4 +25,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     boolean existsByRol(Rol rol);
 
     List<Usuario> findAllByOrderByUsuarioAsc();
+
+    List<Usuario> findAllByRolInAndActivoTrue(Collection<Rol> roles);
 }

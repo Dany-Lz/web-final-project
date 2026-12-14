@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, Plus, Pencil, Trash2 } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, UserCheck } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from '../utils/tema';
+import EstadoVacio from '../components/EstadoVacio';
 import {
   eliminarEntrenador,
   obtenerEntrenador,
@@ -10,6 +12,7 @@ import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import ModalEntrenador from '../components/ModalEntrenador';
 import Paginacion from '../components/Paginacion';
+import { useI18n } from '../i18n/useI18n.js';
 
 const TAMANO_PAGINA = 10;
 const MENSAJE_GENERICO =
@@ -18,9 +21,10 @@ const MENSAJE_GENERICO =
 const textoInscripciones = (cantidad) =>
   cantidad === 1
     ? '1 inscripción quedará sin entrenador'
-    : `${cantidad} inscripciones quedarán sin entrenador`;
+    : '{cantidad} inscripciones quedarán sin entrenador';
 
 export default function ListadoEntrenadores() {
+  const { t } = useI18n();
   const { puedeGestionar } = useAuth();
   const [entrenadores, setEntrenadores] = useState([]);
   const [busqueda, setBusqueda] = useState('');
@@ -141,52 +145,67 @@ export default function ListadoEntrenadores() {
     } catch (err) {
       const mensaje = err?.message || '';
       if (/No existe un entrenador con el CI/i.test(mensaje)) {
-        Swal.fire('Atención', mensaje, 'error');
+        Swal.fire(t('Atención'), t(mensaje), 'error');
         solicitarRecarga();
         return;
       }
-      Swal.fire('Error', MENSAJE_GENERICO, 'error');
+      Swal.fire(t('Error'), t(MENSAJE_GENERICO), 'error');
       return;
     }
 
     const datos = detalle || entrenador;
     const inscripciones = datos.inscripcionesAsociadas ?? 0;
+    const detalleInscripciones = t(textoInscripciones(inscripciones), {
+      cantidad: inscripciones,
+    });
 
     const result = await Swal.fire({
-      title: '¿Estás seguro?',
-      text: `Eliminarás al entrenador ${datos.nombre} ${datos.apellidos} (CI ${datos.ci}). ${textoInscripciones(inscripciones)}. Esta acción no se puede deshacer.`,
+      title: t('¿Estás seguro?'),
+      text: t(
+        'Eliminarás al entrenador {nombre} {apellidos} (CI {ci}). {inscripciones}. Esta acción no se puede deshacer.',
+        {
+          nombre: datos.nombre,
+          apellidos: datos.apellidos,
+          ci: datos.ci,
+          inscripciones: detalleInscripciones,
+        },
+      ),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ea580c',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar',
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
+      confirmButtonText: t('Sí, eliminar'),
+      cancelButtonText: t('Cancelar'),
     });
 
     if (!result.isConfirmed) return;
 
     try {
       await eliminarEntrenador(entrenador.ci);
-      Swal.fire('¡Eliminado!', 'El entrenador ha sido borrado.', 'success');
+      Swal.fire(
+        t('¡Eliminado!'),
+        t('El entrenador ha sido borrado.'),
+        'success',
+      );
       solicitarRecarga();
     } catch (err) {
       const mensaje = err?.message || '';
       if (/No existe un entrenador con el CI/i.test(mensaje)) {
-        Swal.fire('Atención', mensaje, 'error');
+        Swal.fire(t('Atención'), t(mensaje), 'error');
         solicitarRecarga();
         return;
       }
-      Swal.fire('Error', MENSAJE_GENERICO, 'error');
+      Swal.fire(t('Error'), t(MENSAJE_GENERICO), 'error');
     }
   };
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Gestión de Entrenadores</h1>
+        <h1 className="page-title">{t('Gestión de Entrenadores')}</h1>
         {puedeGestionar && (
           <button className="btn-nuevo" onClick={handleNuevo}>
-            <Plus size={20} /> Nuevo Entrenador
+            <Plus size={20} /> {t('Nuevo Entrenador')}
           </button>
         )}
       </div>
@@ -197,7 +216,7 @@ export default function ListadoEntrenadores() {
             <Search className="buscador-icono" size={20} />
             <input
               type="text"
-              placeholder="Buscar por CI, nombre o apellidos..."
+              placeholder={t('Buscar por CI, nombre o apellidos...')}
               className="buscador-input"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
@@ -205,21 +224,24 @@ export default function ListadoEntrenadores() {
           </div>
         </div>
 
-        <table className="tabla-datos">
-          <thead>
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
+            <thead>
             <tr>
-              <th>CI</th>
-              <th>Nombre</th>
-              <th>Apellidos</th>
-              <th>Dirección</th>
-              {puedeGestionar && <th className="text-center">Acciones</th>}
+              <th>{t('CI')}</th>
+              <th>{t('Nombre')}</th>
+              <th>{t('Apellidos')}</th>
+              <th>{t('Dirección')}</th>
+              {puedeGestionar && (
+                <th className="text-center">{t('Acciones')}</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {cargando ? (
               <tr>
                 <td colSpan="5" className="text-center" style={{ padding: '2rem' }}>
-                  Cargando entrenadores...
+                  {t('Cargando entrenadores...')}
                 </td>
               </tr>
             ) : error ? (
@@ -229,17 +251,19 @@ export default function ListadoEntrenadores() {
                   className="text-center tabla-error"
                   style={{ padding: '2rem' }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : entrenadores.length === 0 ? (
-              <tr>
-                <td colSpan="5" className="text-center" style={{ padding: '2rem' }}>
-                  {totalElements === 0
+              <EstadoVacio
+                colSpan={5}
+                icono={UserCheck}
+                mensaje={
+                  totalElements === 0
                     ? 'No se encontraron entrenadores'
-                    : 'No hay entrenadores en esta página.'}
-                </td>
-              </tr>
+                    : 'No hay entrenadores en esta página.'
+                }
+              />
             ) : (
               entrenadores.map((entrenador) => (
                 <tr key={entrenador.ci}>
@@ -252,14 +276,14 @@ export default function ListadoEntrenadores() {
                       <div className="acciones">
                         <button
                           className="btn-accion btn-editar"
-                          title="Editar"
+                          title={t('Editar')}
                           onClick={() => handleEditar(entrenador)}
                         >
                           <Pencil size={18} />
                         </button>
                         <button
                           className="btn-accion btn-eliminar"
-                          title="Eliminar"
+                          title={t('Eliminar')}
                           onClick={() => handleEliminar(entrenador)}
                         >
                           <Trash2 size={18} />
@@ -271,7 +295,8 @@ export default function ListadoEntrenadores() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
 
         <Paginacion
           page={page}

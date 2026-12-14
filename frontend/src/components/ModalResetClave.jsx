@@ -2,8 +2,11 @@ import { useState } from 'react';
 import Swal from 'sweetalert2';
 import './ModalAtleta.css';
 import { resetearClave } from '../api/usuarioApi';
+import CampoClave from './CampoClave';
+import { useI18n } from '../i18n/useI18n.js';
 
 export default function ModalResetClave({ isOpen, onClose, usuario, onGuardado }) {
+  const { t } = useI18n();
   const [claveNueva, setClaveNueva] = useState('');
   const [touched, setTouched] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -23,8 +26,8 @@ export default function ModalResetClave({ isOpen, onClose, usuario, onGuardado }
     if (error) {
       setTouched(true);
       return Swal.fire(
-        'Atención',
-        'Por favor, corrija los errores en rojo antes de guardar.',
+        t('Atención'),
+        t('Por favor, corrija los errores en rojo antes de guardar.'),
         'warning',
       );
     }
@@ -33,8 +36,8 @@ export default function ModalResetClave({ isOpen, onClose, usuario, onGuardado }
     try {
       await resetearClave(usuario.id, claveNueva);
       await Swal.fire(
-        '¡Éxito!',
-        'La contraseña se actualizó correctamente.',
+        t('¡Éxito!'),
+        t('La contraseña se actualizó correctamente.'),
         'success',
       );
       setClaveNueva('');
@@ -42,7 +45,7 @@ export default function ModalResetClave({ isOpen, onClose, usuario, onGuardado }
       onGuardado?.();
       onClose?.();
     } catch (err) {
-      Swal.fire('Error del Servidor', err.message, 'error');
+      Swal.fire(t('Error del Servidor'), t(err.message), 'error');
     } finally {
       setGuardando(false);
     }
@@ -52,7 +55,7 @@ export default function ModalResetClave({ isOpen, onClose, usuario, onGuardado }
     <div className="modal-overlay">
       <div className="modal-content">
         <div className="modal-header">
-          <h2>Resetear contraseña</h2>
+          <h2>{t('Resetear contraseña')}</h2>
           <button className="modal-close" onClick={onClose}>
             &times;
           </button>
@@ -60,28 +63,30 @@ export default function ModalResetClave({ isOpen, onClose, usuario, onGuardado }
 
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <div className="form-group">
-            <label>Cuenta</label>
+            <label>{t('Cuenta')}</label>
             <input type="text" value={usuario.usuario} disabled />
           </div>
 
           <div className="form-group">
-            <label>Nueva contraseña *</label>
-            <input
-              type="password"
+            <CampoClave
+              id="reset-clave-nueva"
+              name="claveNueva"
+              label={t('Nueva contraseña *')}
               value={claveNueva}
               onChange={(e) => setClaveNueva(e.target.value)}
               onBlur={() => setTouched(true)}
+              autoComplete="new-password"
               maxLength={72}
-              className={touched && error ? 'input-with-error' : ''}
+              inputClassName={touched && error ? 'input-with-error' : ''}
             />
             {touched && error && (
-              <span className="input-error-text">{error}</span>
+              <span className="input-error-text">{t(error)}</span>
             )}
           </div>
 
           <div className="modal-footer">
             <button type="button" className="btn-cancelar" onClick={onClose}>
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button
               type="submit"
@@ -92,7 +97,7 @@ export default function ModalResetClave({ isOpen, onClose, usuario, onGuardado }
                 cursor: guardando ? 'not-allowed' : 'pointer',
               }}
             >
-              Guardar
+              {t('Guardar')}
             </button>
           </div>
         </form>

@@ -3,10 +3,13 @@ package com.danilocs.web_final_project.controller;
 import com.danilocs.web_final_project.dto.CambioClaveRequestDTO;
 import com.danilocs.web_final_project.dto.LoginRequestDTO;
 import com.danilocs.web_final_project.dto.LoginResponseDTO;
+import com.danilocs.web_final_project.dto.UsuarioResponseDTO;
 import com.danilocs.web_final_project.model.Usuario;
 import com.danilocs.web_final_project.repository.UsuarioRepository;
 import com.danilocs.web_final_project.security.JwtService;
+import com.danilocs.web_final_project.service.CorreoService;
 import com.danilocs.web_final_project.service.UsuarioService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,15 +29,18 @@ public class AuthController {
     private final JwtService jwtService;
     private final UsuarioRepository usuarioRepository;
     private final UsuarioService usuarioService;
+    private final CorreoService correoService;
 
     public AuthController(AuthenticationManager authenticationManager,
                           JwtService jwtService,
                           UsuarioRepository usuarioRepository,
-                          UsuarioService usuarioService) {
+                          UsuarioService usuarioService,
+                          CorreoService correoService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
+        this.correoService = correoService;
     }
 
     @PostMapping("/login")
@@ -57,9 +63,11 @@ public class AuthController {
 
     @PostMapping("/cambiar-clave")
     public ResponseEntity<Void> cambiarClave(Authentication autenticacion,
-                                             @Valid @RequestBody CambioClaveRequestDTO dto) {
+                                             @Valid @RequestBody CambioClaveRequestDTO dto,
+                                             HttpServletResponse response) {
         String usuario = autenticacion == null ? "" : autenticacion.getName();
-        usuarioService.cambiarClavePropia(usuario, dto);
+        UsuarioResponseDTO cuenta = usuarioService.cambiarClavePropia(usuario, dto);
+        CorreoAvisoHttp.aplicar(response, correoService.avisarCambioClave(cuenta));
         return ResponseEntity.noContent().build();
     }
 

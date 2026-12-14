@@ -1,0 +1,60 @@
+.campo-clave {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.campo-clave__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo-clave__control .campo-clave__input {
+  width: 100%;
+  padding-right: 2.75rem;
+}
+
+.campo-clave__toggle {
+  position: absolute;
+  right: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.campo-clave__toggle:hover:not(:disabled) {
+  color: var(--color-primario);
+  background-color: rgba(234, 88, 12, 0.1);
+}
+
+.campo-clave__toggle:focus-visible {
+  outline: 3px solid rgba(234, 88, 12, 0.45);
+  outline-offset: 2px;
+  color: var(--color-primario);
+}
+
+.campo-clave__toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.campo-clave__error {
+  color: #991b1b;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campo-clave__toggle {
+    transition: none;
+  }
+}

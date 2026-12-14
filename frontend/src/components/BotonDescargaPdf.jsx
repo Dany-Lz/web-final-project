@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { useI18n } from '../i18n/useI18n.js';
 
 export const MENSAJE_ERROR_PDF = 'No se pudo generar el PDF. Intente nuevamente.';
 
@@ -9,6 +10,7 @@ export default function BotonDescargaPdf({
   alGenerar,
   etiqueta = 'Descargar PDF',
 }) {
+  const { t } = useI18n();
   const [generando, setGenerando] = useState(false);
 
   const descargar = async () => {
@@ -18,7 +20,7 @@ export default function BotonDescargaPdf({
     try {
       await alGenerar?.();
     } catch {
-      await Swal.fire('Error', MENSAJE_ERROR_PDF, 'error');
+      await Swal.fire(t('Error'), t(MENSAJE_ERROR_PDF), 'error');
     } finally {
       setGenerando(false);
     }
@@ -32,7 +34,7 @@ export default function BotonDescargaPdf({
       disabled={deshabilitado || generando}
     >
       <Download size={18} />
-      {etiqueta}
+      {t(etiqueta)}
     </button>
   );
 }

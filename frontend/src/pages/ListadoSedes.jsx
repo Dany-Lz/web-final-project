@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, Plus, Pencil, Trash2 } from 'lucide-react';
+import { Search, Plus, Pencil, Trash2, MapPin } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from '../utils/tema';
+import EstadoVacio from '../components/EstadoVacio';
 import { eliminarSede, obtenerSedes } from '../api/sedeApi';
 import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import ModalSede from '../components/ModalSede';
 import Paginacion from '../components/Paginacion';
+import { useI18n } from '../i18n/useI18n.js';
 
 const TAMANO_PAGINA = 10;
 
 export default function ListadoSedes() {
+  const { t } = useI18n();
   const { puedeGestionar } = useAuth();
   const [sedes, setSedes] = useState([]);
   const [busqueda, setBusqueda] = useState('');
@@ -125,36 +129,39 @@ export default function ListadoSedes() {
 
   const handleEliminar = async (sede) => {
     const result = await Swal.fire({
-      title: '¿Estás seguro?',
-      text: `Eliminarás la sede ${sede.id} - ${sede.nombre}. Esta acción no se puede deshacer.`,
+      title: t('¿Estás seguro?'),
+      text: t(
+        'Eliminarás la sede {id} - {nombre}. Esta acción no se puede deshacer.',
+        { id: sede.id, nombre: sede.nombre },
+      ),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#ea580c',
-      cancelButtonColor: '#64748b',
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar',
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
+      confirmButtonText: t('Sí, eliminar'),
+      cancelButtonText: t('Cancelar'),
     });
 
     if (!result.isConfirmed) return;
 
     try {
       await eliminarSede(sede.id);
-      Swal.fire('¡Eliminado!', 'La sede ha sido borrada.', 'success');
+      Swal.fire(t('¡Eliminado!'), t('La sede ha sido borrada.'), 'success');
       solicitarRecarga();
     } catch (err) {
       const mensaje = err?.message || '';
       if (/competencias asociadas/i.test(mensaje)) {
-        Swal.fire('Atención', mensaje, 'error');
+        Swal.fire(t('Atención'), t(mensaje), 'error');
         return;
       }
       if (/No existe una sede con el ID/i.test(mensaje)) {
-        Swal.fire('Atención', mensaje, 'error');
+        Swal.fire(t('Atención'), t(mensaje), 'error');
         solicitarRecarga();
         return;
       }
       Swal.fire(
-        'Error',
-        'No se pudo eliminar la sede. Intente nuevamente.',
+        t('Error'),
+        t('No se pudo eliminar la sede. Intente nuevamente.'),
         'error',
       );
     }
@@ -167,10 +174,10 @@ export default function ListadoSedes() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Gestión de Sedes</h1>
+        <h1 className="page-title">{t('Gestión de Sedes')}</h1>
         {puedeGestionar && (
           <button className="btn-nuevo" onClick={handleNuevo}>
-            <Plus size={20} /> Nueva Sede
+            <Plus size={20} /> {t('Nueva Sede')}
           </button>
         )}
       </div>
@@ -181,7 +188,7 @@ export default function ListadoSedes() {
             <Search className="buscador-icono" size={20} />
             <input
               type="text"
-              placeholder="Buscar por ID, nombre, ciudad o país..."
+              placeholder={t('Buscar por ID, nombre, ciudad o país...')}
               className="buscador-input"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
@@ -189,21 +196,24 @@ export default function ListadoSedes() {
           </div>
         </div>
 
-        <table className="tabla-datos">
-          <thead>
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
+            <thead>
             <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Ciudad</th>
-              <th>País</th>
-              {puedeGestionar && <th className="text-center">Acciones</th>}
+              <th>{t('ID')}</th>
+              <th>{t('Nombre')}</th>
+              <th>{t('Ciudad')}</th>
+              <th>{t('País')}</th>
+              {puedeGestionar && (
+                <th className="text-center">{t('Acciones')}</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {cargando ? (
               <tr>
                 <td colSpan="5" className="text-center" style={{ padding: '2rem' }}>
-                  Cargando sedes...
+                  {t('Cargando sedes...')}
                 </td>
               </tr>
             ) : error ? (
@@ -213,17 +223,19 @@ export default function ListadoSedes() {
                   className="text-center tabla-error"
                   style={{ padding: '2rem' }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : sedes.length === 0 ? (
-              <tr>
-                <td colSpan="5" className="text-center" style={{ padding: '2rem' }}>
-                  {totalElements === 0
+              <EstadoVacio
+                colSpan={5}
+                icono={MapPin}
+                mensaje={
+                  totalElements === 0
                     ? 'No se encontraron sedes'
-                    : 'No hay sedes en esta página.'}
-                </td>
-              </tr>
+                    : 'No hay sedes en esta página.'
+                }
+              />
             ) : (
               sedes.map((sede) => (
                 <tr key={sede.id}>
@@ -236,14 +248,14 @@ export default function ListadoSedes() {
                       <div className="acciones">
                         <button
                           className="btn-accion btn-editar"
-                          title="Editar"
+                          title={t('Editar')}
                           onClick={() => handleEditar(sede)}
                         >
                           <Pencil size={18} />
                         </button>
                         <button
                           className="btn-accion btn-eliminar"
-                          title="Eliminar"
+                          title={t('Eliminar')}
                           onClick={() => handleEliminar(sede)}
                         >
                           <Trash2 size={18} />
@@ -255,7 +267,8 @@ export default function ListadoSedes() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
 
         <Paginacion
           page={page}

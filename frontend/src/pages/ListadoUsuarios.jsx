@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { KeyRound, Plus, Power } from 'lucide-react';
+import { KeyRound, Plus, Power, ShieldCheck } from 'lucide-react';
 import Swal from 'sweetalert2';
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from '../utils/tema';
+import EstadoVacio from '../components/EstadoVacio';
 import {
   cambiarEstado,
   cambiarRol,
@@ -10,10 +12,12 @@ import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import ModalUsuario from '../components/ModalUsuario';
 import ModalResetClave from '../components/ModalResetClave';
+import { useI18n } from '../i18n/useI18n.js';
 
 const ROLES = ['CONSULTOR', 'ORGANIZADOR', 'ADMINISTRADOR'];
 
 export default function ListadoUsuarios() {
+  const { t } = useI18n();
   const { usuario: usuarioActual } = useAuth();
   const [usuarios, setUsuarios] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -63,10 +67,14 @@ export default function ListadoUsuarios() {
     setOcupado(cuenta.id);
     try {
       await cambiarRol(cuenta.id, nuevoRol);
-      await Swal.fire('¡Actualizado!', 'El rol se actualizó correctamente.', 'success');
+      await Swal.fire(
+        t('¡Actualizado!'),
+        t('El rol se actualizó correctamente.'),
+        'success',
+      );
       recargar();
     } catch (err) {
-      await Swal.fire('Error', err.message, 'error');
+      await Swal.fire(t('Error'), t(err.message), 'error');
     } finally {
       setOcupado(null);
     }
@@ -75,14 +83,19 @@ export default function ListadoUsuarios() {
   const handleCambiarEstado = async (cuenta) => {
     const activar = !cuenta.activo;
     const confirmacion = await Swal.fire({
-      title: activar ? '¿Activar cuenta?' : '¿Desactivar cuenta?',
-      text: `Se ${activar ? 'permitirá' : 'impedirá'} el acceso de ${cuenta.usuario}.`,
+      title: t(activar ? '¿Activar cuenta?' : '¿Desactivar cuenta?'),
+      text: t(
+        activar
+          ? 'Se permitirá el acceso de {usuario}.'
+          : 'Se impedirá el acceso de {usuario}.',
+        { usuario: cuenta.usuario },
+      ),
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: activar ? 'Sí, activar' : 'Sí, desactivar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: activar ? '#16a34a' : '#dc2626',
-      cancelButtonColor: '#64748b',
+      confirmButtonText: t(activar ? 'Sí, activar' : 'Sí, desactivar'),
+      cancelButtonText: t('Cancelar'),
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
     });
 
     if (!confirmacion.isConfirmed) return;
@@ -91,13 +104,13 @@ export default function ListadoUsuarios() {
     try {
       await cambiarEstado(cuenta.id, activar);
       await Swal.fire(
-        '¡Actualizado!',
-        `La cuenta quedó ${activar ? 'activa' : 'inactiva'}.`,
+        t('¡Actualizado!'),
+        t(activar ? 'La cuenta quedó activa.' : 'La cuenta quedó inactiva.'),
         'success',
       );
       recargar();
     } catch (err) {
-      await Swal.fire('Error', err.message, 'error');
+      await Swal.fire(t('Error'), t(err.message), 'error');
     } finally {
       setOcupado(null);
     }
@@ -106,28 +119,29 @@ export default function ListadoUsuarios() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Gestión de Usuarios</h1>
+        <h1 className="page-title">{t('Gestión de Usuarios')}</h1>
         <button className="btn-nuevo" onClick={() => setIsModalOpen(true)}>
-          <Plus size={20} /> Nuevo Usuario
+          <Plus size={20} /> {t('Nuevo Usuario')}
         </button>
       </div>
 
       <div className="tabla-card">
-        <table className="tabla-datos">
-          <thead>
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
+            <thead>
             <tr>
-              <th>Usuario</th>
-              <th>Correo</th>
-              <th>Rol</th>
-              <th>Estado</th>
-              <th className="text-center">Acciones</th>
+              <th>{t('Usuario')}</th>
+              <th>{t('Correo')}</th>
+              <th>{t('Rol')}</th>
+              <th>{t('Estado')}</th>
+              <th className="text-center">{t('Acciones')}</th>
             </tr>
           </thead>
           <tbody>
             {cargando ? (
               <tr>
                 <td colSpan="5" className="text-center" style={{ padding: '2rem' }}>
-                  Cargando usuarios...
+                  {t('Cargando usuarios...')}
                 </td>
               </tr>
             ) : error ? (
@@ -137,15 +151,15 @@ export default function ListadoUsuarios() {
                   className="text-center tabla-error"
                   style={{ padding: '2rem' }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : usuarios.length === 0 ? (
-              <tr>
-                <td colSpan="5" className="text-center" style={{ padding: '2rem' }}>
-                  No hay cuentas registradas.
-                </td>
-              </tr>
+              <EstadoVacio
+                colSpan={5}
+                icono={ShieldCheck}
+                mensaje="No hay cuentas registradas."
+              />
             ) : (
               usuarios.map((cuenta) => {
                 const propio = esCuentaPropia(cuenta);
@@ -155,14 +169,16 @@ export default function ListadoUsuarios() {
                       {cuenta.usuario}
                       {propio && (
                         <span className="badge" style={{ marginLeft: '0.5rem' }}>
-                          Tú
+                          {t('Tú')}
                         </span>
                       )}
                     </td>
                     <td>{cuenta.correo}</td>
                     <td>
                       <select
-                        aria-label={`Rol de ${cuenta.usuario}`}
+                        aria-label={t('Rol de {usuario}', {
+                          usuario: cuenta.usuario,
+                        })}
                         value={cuenta.rol}
                         disabled={ocupado === cuenta.id}
                         onChange={(e) =>
@@ -171,7 +187,7 @@ export default function ListadoUsuarios() {
                       >
                         {ROLES.map((rol) => (
                           <option key={rol} value={rol}>
-                            {rol}
+                            {t(rol)}
                           </option>
                         ))}
                       </select>
@@ -184,14 +200,14 @@ export default function ListadoUsuarios() {
                             : 'badge badge--pendiente'
                         }
                       >
-                        {cuenta.activo ? 'Activo' : 'Inactivo'}
+                        {t(cuenta.activo ? 'Activo' : 'Inactivo')}
                       </span>
                     </td>
                     <td>
                       <div className="acciones">
                         <button
                           className="btn-accion btn-editar"
-                          title="Resetear contraseña"
+                          title={t('Resetear contraseña')}
                           onClick={() => setUsuarioReset(cuenta)}
                         >
                           <KeyRound size={18} />
@@ -200,13 +216,13 @@ export default function ListadoUsuarios() {
                           className={`btn-accion ${
                             cuenta.activo ? 'btn-eliminar' : 'btn-ver'
                           }`}
-                          title={
+                          title={t(
                             propio
                               ? 'No puedes desactivar tu propia cuenta'
                               : cuenta.activo
                                 ? 'Desactivar'
-                                : 'Activar'
-                          }
+                                : 'Activar',
+                          )}
                           disabled={propio || ocupado === cuenta.id}
                           onClick={() => handleCambiarEstado(cuenta)}
                         >
@@ -219,7 +235,8 @@ export default function ListadoUsuarios() {
               })
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
 
       <ModalUsuario

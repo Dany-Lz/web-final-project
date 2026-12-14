@@ -103,7 +103,7 @@ describe('consultarExistenciaAtleta', () => {
     fetch.mockRejectedValue(new TypeError('Failed to fetch'));
 
     await expect(consultarExistenciaAtleta('98010112345')).rejects.toThrow(
-      'Failed to fetch',
+      'No se pudo conectar con el servidor.',
     );
   });
 });

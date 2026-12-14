@@ -235,8 +235,10 @@ class UsuarioServiceTest {
         when(usuarioRepository.findById(3L)).thenReturn(Optional.of(consultor));
         when(usuarioRepository.save(consultor)).thenReturn(consultor);
 
-        usuarioService.resetearClave(3L, "nuevaClave1");
+        UsuarioResponseDTO respuesta = usuarioService.resetearClave(3L, "nuevaClave1");
 
+        assertEquals("consultor", respuesta.usuario());
+        assertTrue(respuesta.activo());
         assertTrue(passwordEncoder.matches("nuevaClave1", consultor.getClaveHash()));
         assertThrows(ValidacionUsuarioException.class,
                 () -> usuarioService.resetearClave(3L, "corta"));
@@ -248,9 +250,11 @@ class UsuarioServiceTest {
         when(usuarioRepository.findByUsuarioIgnoreCase("consultor")).thenReturn(Optional.of(consultor));
         when(usuarioRepository.save(consultor)).thenReturn(consultor);
 
-        usuarioService.cambiarClavePropia("consultor",
+        UsuarioResponseDTO respuesta = usuarioService.cambiarClavePropia("consultor",
                 new CambioClaveRequestDTO("claveActual1", "nuevaClave1"));
 
+        assertEquals("consultor", respuesta.usuario());
+        assertTrue(respuesta.activo());
         assertTrue(passwordEncoder.matches("nuevaClave1", consultor.getClaveHash()));
     }
 

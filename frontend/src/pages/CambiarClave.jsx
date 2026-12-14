@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { KeyRound } from 'lucide-react';
 import { cambiarClave } from '../api/authApi';
+import CampoClave from '../components/CampoClave';
+import { useI18n } from '../i18n/useI18n.js';
 
 export default function CambiarClave() {
+  const { t } = useI18n();
   const [formData, setFormData] = useState({
     claveActual: '',
     claveNueva: '',
@@ -69,64 +72,73 @@ export default function CambiarClave() {
   return (
     <div style={{ maxWidth: '520px' }}>
       <div className="page-header">
-        <h1 className="page-title">Cambiar contraseña</h1>
+        <h1 className="page-title">{t('Cambiar contraseña')}</h1>
       </div>
 
       <div className="tabla-card" style={{ padding: '2rem' }}>
         <form onSubmit={handleSubmit} className="modal-form" noValidate>
           <div className="form-group">
-            <label>Contraseña actual *</label>
-            <input
-              type="password"
+            <CampoClave
+              id="cambiar-clave-actual"
               name="claveActual"
+              label={t('Contraseña actual *')}
               value={formData.claveActual}
               onChange={handleChange}
+              autoComplete="current-password"
               maxLength={72}
-              className={inputClass('claveActual')}
+              inputClassName={inputClass('claveActual')}
             />
             {errores.claveActual && (
-              <span className="input-error-text">{errores.claveActual}</span>
+              <span className="input-error-text">
+                {t(errores.claveActual)}
+              </span>
             )}
           </div>
 
           <div className="form-group">
-            <label>Nueva contraseña *</label>
-            <input
-              type="password"
+            <CampoClave
+              id="cambiar-clave-nueva"
               name="claveNueva"
+              label={t('Nueva contraseña *')}
               value={formData.claveNueva}
               onChange={handleChange}
+              autoComplete="new-password"
               maxLength={72}
-              className={inputClass('claveNueva')}
+              inputClassName={inputClass('claveNueva')}
             />
             {errores.claveNueva && (
-              <span className="input-error-text">{errores.claveNueva}</span>
+              <span className="input-error-text">
+                {t(errores.claveNueva)}
+              </span>
             )}
           </div>
 
           <div className="form-group">
-            <label>Confirmar nueva contraseña *</label>
-            <input
-              type="password"
+            <CampoClave
+              id="cambiar-clave-confirmacion"
               name="confirmacion"
+              label={t('Confirmar nueva contraseña *')}
               value={formData.confirmacion}
               onChange={handleChange}
+              autoComplete="new-password"
               maxLength={72}
-              className={inputClass('confirmacion')}
+              inputClassName={inputClass('confirmacion')}
             />
             {errores.confirmacion && (
-              <span className="input-error-text">{errores.confirmacion}</span>
+              <span className="input-error-text">
+                {t(errores.confirmacion)}
+              </span>
             )}
           </div>
 
           {errorServidor && (
             <p className="input-error-text" role="alert">
-              {errorServidor}
+              {t(errorServidor)}
             </p>
           )}
           {mensaje && (
             <p style={{ color: '#15803d', fontWeight: 600 }} role="status">
-              {mensaje}
+              {t(mensaje)}
             </p>
           )}
 
@@ -141,7 +153,7 @@ export default function CambiarClave() {
               }}
             >
               <KeyRound size={18} style={{ marginRight: '0.5rem' }} />
-              Cambiar contraseña
+              {t('Cambiar contraseña')}
             </button>
           </div>
         </form>

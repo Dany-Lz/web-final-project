@@ -1,19 +1,44 @@
+.main-content:has(.login) {
+  padding: 0;
+}
+
 .login {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 2rem;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  min-height: 100dvh;
+  padding: clamp(1rem, 4vw, 2rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: #0f172a;
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.72)),
+    url('/fondo-login.jpg');
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 
 .login__card {
-  width: 100%;
-  max-width: 420px;
+  width: min(100%, 420px);
+  margin: auto;
   background-color: var(--color-blanco);
   border-radius: 12px;
-  padding: 2.5rem;
+  padding: clamp(1.5rem, 6vw, 2.5rem);
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+  animation: login-card-in 220ms ease-out both;
+}
+
+@keyframes login-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .login__marca {
@@ -27,6 +52,12 @@
   margin-bottom: 1.5rem;
 }
 
+.login__nombre {
+  font-family: var(--fuente-marca);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
 .login__titulo {
   text-align: center;
   font-size: 1.6rem;
@@ -38,7 +69,11 @@
   text-align: center;
   color: var(--color-texto-suave);
   font-size: 0.95rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.login__card > .selector-idioma {
+  margin-bottom: 1rem;
 }
 
 .login__aviso {
@@ -82,6 +117,11 @@
   box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
 }
 
+.login__campo input::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
 .login__error {
   background-color: #fee2e2;
   color: #991b1b;
@@ -110,4 +150,24 @@
 .login__boton:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .login {
+    align-items: flex-start;
+  }
+
+  .login__card {
+    width: min(100%, 420px);
+  }
+
+  .login__card > .selector-idioma {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login__card {
+    animation: none;
+  }
 }

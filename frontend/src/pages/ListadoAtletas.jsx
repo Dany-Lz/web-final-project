@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
-import { Search, Plus, Eye, Pencil, Trash2 } from "lucide-react";
+import { Search, Plus, Eye, Pencil, Trash2, Users } from "lucide-react";
 import Swal from "sweetalert2";
+import { COLOR_CANCELAR, COLOR_PRIMARIO } from "../utils/tema";
+import EstadoVacio from "../components/EstadoVacio";
 import { obtenerAtletas, eliminarAtleta } from "../api/atletaApi";
 import { useAuth } from "../auth/useAuth";
 import "./ListadoAtletas.css";
@@ -8,10 +10,12 @@ import ModalAtleta from "../components/ModalAtleta";
 import ModalDetallesAtleta from "../components/ModalDetallesAtleta";
 import Paginacion from "../components/Paginacion";
 import { obtenerPaises } from "../api/paisApi";
+import { useI18n } from "../i18n/useI18n.js";
 
 const TAMANO_PAGINA = 10;
 
 export default function ListadoAtletas() {
+  const { t } = useI18n();
   const { puedeGestionar } = useAuth();
   const [atletas, setAtletas] = useState([]);
   const [paises, setPaises] = useState([]);
@@ -117,25 +121,32 @@ export default function ListadoAtletas() {
 
   const handleEliminar = async (id, nombre) => {
     const result = await Swal.fire({
-      title: "¿Estás seguro?",
-      text: `Eliminarás al atleta ${nombre}. Esta acción no se puede deshacer.`,
+      title: t("¿Estás seguro?"),
+      text: t(
+        "Eliminarás al atleta {nombre}. Esta acción no se puede deshacer.",
+        { nombre },
+      ),
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ea580c",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Sí, eliminar",
-      cancelButtonText: "Cancelar",
+      confirmButtonColor: COLOR_PRIMARIO,
+      cancelButtonColor: COLOR_CANCELAR,
+      confirmButtonText: t("Sí, eliminar"),
+      cancelButtonText: t("Cancelar"),
     });
 
     if (result.isConfirmed) {
       try {
         await eliminarAtleta(id);
 
-        Swal.fire("¡Eliminado!", "El atleta ha sido borrado.", "success");
+        Swal.fire(
+          t("¡Eliminado!"),
+          t("El atleta ha sido borrado."),
+          "success",
+        );
         setRefresh((prev) => prev + 1);
       } catch (error) {
         // El mensaje de error ya viene limpio desde atletaApi.js
-        Swal.fire("Atención", error.message, "error");
+        Swal.fire(t("Atención"), t(error.message), "error");
       }
     }
   };
@@ -144,10 +155,10 @@ export default function ListadoAtletas() {
     <div>
       {/* Cabecera */}
       <div className="page-header">
-        <h1 className="page-title">Gestión de Atletas</h1>
+        <h1 className="page-title">{t("Gestión de Atletas")}</h1>
         {puedeGestionar && (
           <button className="btn-nuevo" onClick={handleNuevo}>
-            <Plus size={20} /> Nuevo Atleta
+            <Plus size={20} /> {t("Nuevo Atleta")}
           </button>
         )}
       </div>
@@ -160,7 +171,7 @@ export default function ListadoAtletas() {
             <Search className="buscador-icono" size={20} />
             <input
               type="text"
-              placeholder="Buscar por nombre o país..."
+              placeholder={t("Buscar por nombre o país...")}
               className="buscador-input"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
@@ -169,15 +180,16 @@ export default function ListadoAtletas() {
         </div>
 
         {/* Tabla */}
-        <table className="tabla-datos">
+        <div className="tabla-scroll">
+          <table className="tabla-datos">
           <thead>
             <tr>
-              <th>Nombre Completo</th>
-              <th>ID</th>
-              <th>Edad</th>
-              <th>Categoría</th>
-              <th>País</th>
-              <th className="text-center">Acciones</th>
+              <th>{t("Nombre Completo")}</th>
+              <th>{t("ID")}</th>
+              <th>{t("Edad")}</th>
+              <th>{t("Categoría")}</th>
+              <th>{t("País")}</th>
+              <th className="text-center">{t("Acciones")}</th>
             </tr>
           </thead>
           <tbody>
@@ -188,7 +200,7 @@ export default function ListadoAtletas() {
                   className="text-center"
                   style={{ padding: "2rem" }}
                 >
-                  Cargando atletas...
+                  {t("Cargando atletas...")}
                 </td>
               </tr>
             ) : error ? (
@@ -198,19 +210,15 @@ export default function ListadoAtletas() {
                   className="text-center tabla-error"
                   style={{ padding: "2rem" }}
                 >
-                  {error}
+                  {t(error)}
                 </td>
               </tr>
             ) : atletas.length === 0 ? (
-              <tr>
-                <td
-                  colSpan="6"
-                  className="text-center"
-                  style={{ padding: "2rem" }}
-                >
-                  No se encontraron atletas.
-                </td>
-              </tr>
+              <EstadoVacio
+                colSpan={6}
+                icono={Users}
+                mensaje="No se encontraron atletas."
+              />
             ) : (
               atletas.map((atleta) => (
                 <tr key={atleta.numId}>
@@ -229,7 +237,7 @@ export default function ListadoAtletas() {
                     <div className="acciones">
                       <button
                         className="btn-accion btn-ver"
-                        title="Ver detalles"
+                        title={t("Ver detalles")}
                         onClick={() => handleVer(atleta)}
                       >
                         <Eye size={18} />
@@ -238,7 +246,7 @@ export default function ListadoAtletas() {
                         <>
                           <button
                             className="btn-accion btn-editar"
-                            title="Editar"
+                            title={t("Editar")}
                             onClick={() => handleEditar(atleta)}
                           >
                             <Pencil size={18} />
@@ -248,7 +256,7 @@ export default function ListadoAtletas() {
                               handleEliminar(atleta.numId, atleta.nombre)
                             }
                             className="btn-accion btn-eliminar"
-                            title="Eliminar"
+                            title={t("Eliminar")}
                           >
                             <Trash2 size={18} />
                           </button>
@@ -260,7 +268,8 @@ export default function ListadoAtletas() {
               ))
             )}
           </tbody>
-        </table>
+          </table>
+        </div>
 
         {/* Paginación */}
         <Paginacion
