@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface InscripcionRepository extends JpaRepository<Inscripcion, InscripcionId> {
 
@@ -45,4 +47,15 @@ public interface InscripcionRepository extends JpaRepository<Inscripcion, Inscri
     @Query(value = "SELECT COUNT(*) FROM marca WHERE id_atleta = :idAtleta AND id_comp = :idComp",
             nativeQuery = true)
     long contarMarcas(@Param("idAtleta") String idAtleta, @Param("idComp") String idComp);
+
+    @Query("""
+            SELECT a.pais.id AS idPais, SUM(COALESCE(i.cantMedallas, 0)) AS totalMedallas
+            FROM Inscripcion i
+            JOIN i.atleta a
+            JOIN i.competencia c
+            WHERE c.estado IN ('En curso', 'Finalizada')
+              AND (:idComp IS NULL OR c.id = :idComp)
+            GROUP BY a.pais.id
+            """)
+    List<MedallasPaisProjection> sumarMedallasPorPais(@Param("idComp") String idComp);
 }

@@ -227,6 +227,11 @@ public class GlobalExceptionHandler {
         return badRequest(ex.getMessage());
     }
 
+    @ExceptionHandler(ValidacionReporteException.class)
+    public ResponseEntity<Map<String, String>> handleValidacionReporte(ValidacionReporteException ex) {
+        return badRequest(ex.getMessage());
+    }
+
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ResponseEntity<Map<String, String>> handleRecursoNoEncontrado(RecursoNoEncontradoException ex) {
         return notFound(ex.getMessage());
@@ -273,9 +278,4 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
     }
 
-    private ResponseEntity<Map<String, String>> conflict(String mensaje) {
-        Map<String, String> response = new HashMap<>();
-        response.put("mensaje", mensaje);
-        return new ResponseEntity<>(response, HttpStatus.CONFLICT);
-    }
 }

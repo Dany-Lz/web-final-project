@@ -8,6 +8,12 @@ import { obtenerSedes } from './api/sedeApi';
 import { obtenerCompetencias } from './api/competenciaApi';
 import { obtenerInscripciones } from './api/inscripcionApi';
 import { obtenerMarcas } from './api/marcaApi';
+import {
+  obtenerCompetenciasElegibles,
+  obtenerMedallero,
+  obtenerPodio,
+  obtenerProgresion,
+} from './api/reporteApi';
 
 vi.mock('./api/ciudadApi', () => ({
   obtenerCiudades: vi.fn(),
@@ -53,6 +59,13 @@ vi.mock('./api/marcaApi', () => ({
   obtenerMarca: vi.fn(),
   guardarMarca: vi.fn(),
   eliminarMarca: vi.fn(),
+}));
+
+vi.mock('./api/reporteApi', () => ({
+  obtenerCompetenciasElegibles: vi.fn(),
+  obtenerMedallero: vi.fn(),
+  obtenerPodio: vi.fn(),
+  obtenerProgresion: vi.fn(),
 }));
 
 vi.mock('./api/tipoPruebaApi', () => ({
@@ -132,6 +145,10 @@ beforeEach(() => {
     totalElements: 0,
     totalPages: 0,
   });
+  obtenerCompetenciasElegibles.mockResolvedValue([]);
+  obtenerMedallero.mockResolvedValue([]);
+  obtenerPodio.mockResolvedValue([]);
+  obtenerProgresion.mockResolvedValue({ marcas: [] });
 });
 
 afterEach(() => {
@@ -275,5 +292,28 @@ describe('Navegación a Marcas', () => {
       await screen.findByText('No se encontraron marcas'),
     ).toBeInTheDocument();
     await waitFor(() => expect(window.location.pathname).toBe('/marcas'));
+  });
+});
+
+describe('Navegación a Reportes', () => {
+  it('el sidebar enlaza a /reportes y renderiza la página con sus pestañas', async () => {
+    window.history.pushState({}, '', '/paises');
+
+    render(<App />);
+
+    const enlace = screen.getByRole('link', { name: 'Reportes' });
+    expect(enlace).toHaveAttribute('href', '/reportes');
+
+    fireEvent.click(enlace);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Reportes' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Medallero' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(obtenerMedallero).toHaveBeenCalled();
+    await waitFor(() => expect(window.location.pathname).toBe('/reportes'));
   });
 });

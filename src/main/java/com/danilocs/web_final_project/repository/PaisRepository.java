@@ -13,6 +13,8 @@ public interface PaisRepository extends JpaRepository<Pais, String> {
 
     List<Pais> findAllByOrderByNombreAsc();
 
+    List<Pais> findAllByOrderByNombreAscIdAsc();
+
     @Query("""
             SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END
             FROM Pais p
