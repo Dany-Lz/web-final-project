@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Search, Plus, Pencil, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
 import { eliminarPais, obtenerPaises } from "../api/paisApi";
+import { useAuth } from "../auth/useAuth";
 import { normalizarTexto } from "../utils/textUtils";
 import "./ListadoAtletas.css";
 import ModalPais from "../components/ModalPais";
 
 export default function ListadoPaises() {
+  const { puedeGestionar } = useAuth();
   const [paises, setPaises] = useState([]);
   const [busqueda, setBusqueda] = useState("");
   const [busquedaDebounced, setBusquedaDebounced] = useState("");
@@ -103,9 +105,11 @@ export default function ListadoPaises() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Gestión de Países</h1>
-        <button className="btn-nuevo" onClick={handleNuevo}>
-          <Plus size={20} /> Nuevo País
-        </button>
+        {puedeGestionar && (
+          <button className="btn-nuevo" onClick={handleNuevo}>
+            <Plus size={20} /> Nuevo País
+          </button>
+        )}
       </div>
 
       <div className="tabla-card">
@@ -127,7 +131,7 @@ export default function ListadoPaises() {
             <tr>
               <th>ID</th>
               <th>Nombre</th>
-              <th className="text-center">Acciones</th>
+              {puedeGestionar && <th className="text-center">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -160,24 +164,26 @@ export default function ListadoPaises() {
                 <tr key={pais.id}>
                   <td className="font-bold">{pais.id}</td>
                   <td>{pais.nombre}</td>
-                  <td>
-                    <div className="acciones">
-                      <button
-                        className="btn-accion btn-editar"
-                        title="Editar"
-                        onClick={() => handleEditar(pais)}
-                      >
-                        <Pencil size={18} />
-                      </button>
-                      <button
-                        className="btn-accion btn-eliminar"
-                        title="Eliminar"
-                        onClick={() => handleEliminar(pais)}
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
+                  {puedeGestionar && (
+                    <td>
+                      <div className="acciones">
+                        <button
+                          className="btn-accion btn-editar"
+                          title="Editar"
+                          onClick={() => handleEditar(pais)}
+                        >
+                          <Pencil size={18} />
+                        </button>
+                        <button
+                          className="btn-accion btn-eliminar"
+                          title="Eliminar"
+                          onClick={() => handleEliminar(pais)}
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

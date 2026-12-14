@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { renderConSesion } from '../test/renderConSesion';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Swal from 'sweetalert2';
 import {
@@ -105,7 +106,7 @@ describe('ListadoInscripciones — carga y estados', () => {
   it('carga la página 0 con 10 registros y muestra la tabla completa', async () => {
     obtenerInscripciones.mockResolvedValue(pagina([inscripcion], 0, 1, 1));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
 
     expect(await screen.findByText('Juan Pérez Rodríguez')).toBeInTheDocument();
 
@@ -191,7 +192,7 @@ describe('ListadoInscripciones — carga y estados', () => {
   });
 
   it('muestra vacío cuando el total es cero', async () => {
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
 
     expect(
       await screen.findByText('No se encontraron inscripciones'),
@@ -202,7 +203,7 @@ describe('ListadoInscripciones — carga y estados', () => {
   it('muestra un error distinto del vacío', async () => {
     obtenerInscripciones.mockRejectedValue(new Error('fallo de red'));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
 
     expect(
       await screen.findByText(
@@ -223,7 +224,7 @@ describe('ListadoInscripciones — carga y estados', () => {
         }),
     );
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
 
     expect(
       screen.getByText('Cargando inscripciones...'),
@@ -249,7 +250,7 @@ describe('ListadoInscripciones — búsqueda, filtros y paginación', () => {
       .mockResolvedValueOnce(pagina([inscripcion], 2, 30, 3))
       .mockResolvedValueOnce(pagina([inscripcion], 0, 1, 1));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -276,7 +277,7 @@ describe('ListadoInscripciones — búsqueda, filtros y paginación', () => {
       .mockResolvedValueOnce(pagina([inscripcion], 2, 30, 3))
       .mockResolvedValue(pagina([inscripcion], 0, 1, 1));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -317,7 +318,7 @@ describe('ListadoInscripciones — búsqueda, filtros y paginación', () => {
   it('conserva búsqueda y filtros al paginar', async () => {
     obtenerInscripciones.mockResolvedValue(pagina([inscripcion], 0, 20, 2));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
 
     fireEvent.change(buscador(), { target: { value: 'Pérez' } });
@@ -356,7 +357,7 @@ describe('ListadoInscripciones — alta de marcas', () => {
   it('ofrece añadir marca por fila y abre el modal con atleta y competencia fijos', async () => {
     obtenerInscripciones.mockResolvedValue(pagina([inscripcion], 0, 1, 1));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
 
     const boton = screen.getByTitle('Añadir marca');
@@ -379,7 +380,7 @@ describe('ListadoInscripciones — alta de marcas', () => {
       pagina([{ ...inscripcion, estadoComp: 'Programada' }], 0, 1, 1),
     );
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
 
     expect(screen.getByTitle('Añadir marca')).toBeDisabled();
@@ -388,7 +389,7 @@ describe('ListadoInscripciones — alta de marcas', () => {
   it('recarga el listado al guardar una marca desde el modal', async () => {
     obtenerInscripciones.mockResolvedValue(pagina([inscripcion], 0, 1, 1));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
     const llamadas = obtenerInscripciones.mock.calls.length;
 
@@ -405,7 +406,7 @@ describe('ListadoInscripciones — mutaciones', () => {
   it('recarga al guardar desde el modal', async () => {
     obtenerInscripciones.mockResolvedValue(pagina([inscripcion], 0, 1, 1));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
     const llamadas = obtenerInscripciones.mock.calls.length;
 
@@ -424,7 +425,7 @@ describe('ListadoInscripciones — mutaciones', () => {
       marcasAsociadas: 2,
     });
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -448,7 +449,7 @@ describe('ListadoInscripciones — mutaciones', () => {
       Object.assign(new Error('No existe la inscripción.'), { status: 404 }),
     );
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
     const llamadas = obtenerInscripciones.mock.calls.length;
 
@@ -471,7 +472,7 @@ describe('ListadoInscripciones — mutaciones', () => {
     obtenerInscripciones.mockResolvedValue(pagina([inscripcion], 0, 1, 1));
     eliminarInscripcion.mockRejectedValue(new TypeError('Failed to fetch'));
 
-    render(<ListadoInscripciones />);
+    renderConSesion(<ListadoInscripciones />);
     await screen.findByText('Juan Pérez Rodríguez');
 
     fireEvent.click(screen.getByTitle('Eliminar'));

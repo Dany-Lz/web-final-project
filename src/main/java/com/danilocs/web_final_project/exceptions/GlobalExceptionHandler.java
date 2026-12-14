@@ -6,6 +6,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -148,6 +151,40 @@ public class GlobalExceptionHandler {
                 .findFirst()
                 .orElse("Los parámetros de la solicitud no son válidos.");
         return badRequest(mensaje);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, String>> handleCuerpoInvalido(MethodArgumentNotValidException ex) {
+        String mensaje = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getDefaultMessage())
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse("Los datos de la solicitud no son válidos.");
+        return badRequest(mensaje);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Map<String, String>> handleAutenticacion(AuthenticationException ex) {
+        Map<String, String> response = new HashMap<>();
+        response.put("mensaje", "Credenciales inválidas.");
+        return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, String>> handleAccesoDenegado(AccessDeniedException ex) {
+        Map<String, String> response = new HashMap<>();
+        response.put("mensaje", "El acceso está denegado.");
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(ValidacionUsuarioException.class)
+    public ResponseEntity<Map<String, String>> handleValidacionUsuario(ValidacionUsuarioException ex) {
+        return badRequest(ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflictoUsuarioException.class)
+    public ResponseEntity<Map<String, String>> handleConflictoUsuario(ConflictoUsuarioException ex) {
+        return conflict(ex.getMessage());
     }
 
     @ExceptionHandler(ValidacionAtletaException.class)

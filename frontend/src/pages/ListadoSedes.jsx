@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Search, Plus, Pencil, Trash2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import { eliminarSede, obtenerSedes } from '../api/sedeApi';
+import { useAuth } from '../auth/useAuth';
 import './ListadoAtletas.css';
 import ModalSede from '../components/ModalSede';
 import Paginacion from '../components/Paginacion';
@@ -9,6 +10,7 @@ import Paginacion from '../components/Paginacion';
 const TAMANO_PAGINA = 10;
 
 export default function ListadoSedes() {
+  const { puedeGestionar } = useAuth();
   const [sedes, setSedes] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [busquedaDebounced, setBusquedaDebounced] = useState('');
@@ -166,9 +168,11 @@ export default function ListadoSedes() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Gestión de Sedes</h1>
-        <button className="btn-nuevo" onClick={handleNuevo}>
-          <Plus size={20} /> Nueva Sede
-        </button>
+        {puedeGestionar && (
+          <button className="btn-nuevo" onClick={handleNuevo}>
+            <Plus size={20} /> Nueva Sede
+          </button>
+        )}
       </div>
 
       <div className="tabla-card">
@@ -192,7 +196,7 @@ export default function ListadoSedes() {
               <th>Nombre</th>
               <th>Ciudad</th>
               <th>País</th>
-              <th className="text-center">Acciones</th>
+              {puedeGestionar && <th className="text-center">Acciones</th>}
             </tr>
           </thead>
           <tbody>
@@ -227,24 +231,26 @@ export default function ListadoSedes() {
                   <td>{sede.nombre}</td>
                   <td>{sede.nombreCiudad}</td>
                   <td>{sede.nombrePais}</td>
-                  <td>
-                    <div className="acciones">
-                      <button
-                        className="btn-accion btn-editar"
-                        title="Editar"
-                        onClick={() => handleEditar(sede)}
-                      >
-                        <Pencil size={18} />
-                      </button>
-                      <button
-                        className="btn-accion btn-eliminar"
-                        title="Eliminar"
-                        onClick={() => handleEliminar(sede)}
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </td>
+                  {puedeGestionar && (
+                    <td>
+                      <div className="acciones">
+                        <button
+                          className="btn-accion btn-editar"
+                          title="Editar"
+                          onClick={() => handleEditar(sede)}
+                        >
+                          <Pencil size={18} />
+                        </button>
+                        <button
+                          className="btn-accion btn-eliminar"
+                          title="Eliminar"
+                          onClick={() => handleEliminar(sede)}
+                        >
+                          <Trash2 size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}

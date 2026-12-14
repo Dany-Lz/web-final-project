@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { renderConSesion } from '../test/renderConSesion';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Swal from 'sweetalert2';
 import {
@@ -90,7 +91,7 @@ describe('ListadoCompetencias — carga y estados', () => {
   it('carga la primera página y muestra columnas, fechas y rango', async () => {
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
 
     expect(await screen.findByText('Maratón de Bogotá')).toBeInTheDocument();
 
@@ -139,7 +140,7 @@ describe('ListadoCompetencias — carga y estados', () => {
   it('muestra el vacío solo cuando el total es cero', async () => {
     obtenerCompetencias.mockResolvedValue(pagina([], 0, 0, 0));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
 
     expect(
       await screen.findByText('No se encontraron competencias'),
@@ -150,7 +151,7 @@ describe('ListadoCompetencias — carga y estados', () => {
   it('muestra un error distinto del estado vacío', async () => {
     obtenerCompetencias.mockRejectedValue(new Error('fallo de red'));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
 
     expect(
       await screen.findByText(
@@ -171,7 +172,7 @@ describe('ListadoCompetencias — carga y estados', () => {
         }),
     );
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
 
     expect(
       screen.getByText('Cargando competencias...'),
@@ -195,7 +196,7 @@ describe('ListadoCompetencias — búsqueda, filtro y paginación', () => {
       .mockResolvedValueOnce(pagina([programada], 2, 30, 3))
       .mockResolvedValueOnce(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -220,7 +221,7 @@ describe('ListadoCompetencias — búsqueda, filtro y paginación', () => {
   it('el filtro de estado reinicia a página 0 y consulta con el filtro', async () => {
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 30, 3));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: '3' }));
@@ -242,7 +243,7 @@ describe('ListadoCompetencias — búsqueda, filtro y paginación', () => {
   it('conserva búsqueda y filtro al cambiar de página', async () => {
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 20, 2));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.change(buscador(), { target: { value: 'mar' } });
@@ -291,7 +292,7 @@ describe('ListadoCompetencias — búsqueda, filtro y paginación', () => {
           }),
       );
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await waitFor(() => expect(resolverVieja).toBeTypeOf('function'));
 
     fireEvent.change(buscador(), { target: { value: 'copa' } });
@@ -319,7 +320,7 @@ describe('ListadoCompetencias — búsqueda, filtro y paginación', () => {
       .mockResolvedValueOnce(pagina([programada], 0, 20, 2))
       .mockResolvedValueOnce(pagina([enCurso], 1, 20, 2));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     expect(
@@ -357,7 +358,7 @@ describe('ListadoCompetencias — acciones de estado', () => {
       pagina([programada, enCurso, finalizada], 0, 3, 1),
     );
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     expect(screen.getByRole('button', { name: 'Iniciar' })).toBeInTheDocument();
@@ -369,7 +370,7 @@ describe('ListadoCompetencias — acciones de estado', () => {
     Swal.fire.mockResolvedValue({ isConfirmed: false });
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
@@ -388,7 +389,7 @@ describe('ListadoCompetencias — acciones de estado', () => {
   it('al confirmar avanza el estado, muestra éxito y recarga conservando filtros', async () => {
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 20, 2));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.change(buscador(), { target: { value: 'mar' } });
@@ -434,7 +435,7 @@ describe('ListadoCompetencias — acciones de estado', () => {
     cambiarEstadoCompetencia.mockRejectedValue(new Error(mensaje));
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
@@ -455,7 +456,7 @@ describe('ListadoCompetencias — acciones de estado', () => {
       .mockResolvedValueOnce(pagina([], 1, 1, 1))
       .mockResolvedValueOnce(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByRole('button', { name: '2' }));
@@ -484,7 +485,7 @@ describe('ListadoCompetencias — acciones de estado', () => {
       .mockResolvedValueOnce(pagina([], 0, 15, 2))
       .mockResolvedValueOnce(pagina([enCurso], 1, 15, 2));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
 
     expect(await screen.findByText('Copa de Atletismo')).toBeInTheDocument();
     expect(obtenerCompetencias).toHaveBeenLastCalledWith(
@@ -502,7 +503,7 @@ describe('ListadoCompetencias — eliminación', () => {
     });
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -531,7 +532,7 @@ describe('ListadoCompetencias — eliminación', () => {
     });
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -553,7 +554,7 @@ describe('ListadoCompetencias — eliminación', () => {
     });
     obtenerCompetencias.mockResolvedValue(pagina([programada], 0, 1, 1));
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -579,7 +580,7 @@ describe('ListadoCompetencias — eliminación', () => {
     error.status = 404;
     eliminarCompetencia.mockRejectedValue(error);
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
@@ -604,7 +605,7 @@ describe('ListadoCompetencias — eliminación', () => {
       new Error('Ocurrió un error inesperado en el servidor.'),
     );
 
-    render(<ListadoCompetencias />);
+    renderConSesion(<ListadoCompetencias />);
     await screen.findByText('Maratón de Bogotá');
 
     fireEvent.click(screen.getByTitle('Eliminar'));
